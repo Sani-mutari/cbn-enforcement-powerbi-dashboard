@@ -363,8 +363,9 @@ RETURN
 """, None, H)
 
 add("Sub Outstanding Banks", """VAR T4 = TOPN ( 4, VALUES ( Dim_Bank[Bank_Name] ), [Outstanding Balance], DESC )
+VAR AllBanks = CALCULATE ( [Outstanding Balance], REMOVEFILTERS ( Dim_Bank[Bank_Name] ) )  -- ignore the chart's top-10 filter
 RETURN
-    "Top 4 banks hold " & FORMAT ( DIVIDE ( SUMX ( T4, [Outstanding Balance] ), [Outstanding Balance] ), "0%" )
+    "Top 4 banks hold " & FORMAT ( DIVIDE ( SUMX ( T4, [Outstanding Balance] ), AllBanks ), "0%" )
         & " of the unpaid balance (top 10 shown)"
 """, None, H)
 

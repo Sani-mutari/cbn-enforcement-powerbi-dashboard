@@ -1,0 +1,9 @@
+# GitHub language bar: count the Power BI report definition (PBIR JSON) so the
+# repo isn't labelled "Python" just because of the small generator scripts.
+*.json linguist-detectable=true
+*.pbip linguist-language=JSON linguist-detectable=true
+*.pbir linguist-language=JSON linguist-detectable=true
+
+# Binary assets
+*.xlsx binary
+*.png binary
