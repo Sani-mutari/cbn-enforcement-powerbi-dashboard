@@ -1,0 +1,229 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.4.0/schema.json",
+  "themeCollection": {
+    "baseTheme": {
+      "name": "Fluent2-CY26SU11",
+      "reportVersionAtImport": {
+        "visual": "2.15.0",
+        "report": "3.4.0",
+        "page": "2.3.1"
+      },
+      "type": "SharedResources"
+    },
+    "customTheme": {
+      "name": "cbn_enforcement_theme.json",
+      "reportVersionAtImport": {
+        "visual": "2.15.0",
+        "report": "3.4.0",
+        "page": "2.3.1"
+      },
+      "type": "RegisteredResources"
+    }
+  },
+  "objects": {
+    "section": [
+      {
+        "properties": {
+          "verticalAlignment": {
+            "expr": {
+              "Literal": {
+                "Value": "'Top'"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspacePane": [
+      {
+        "properties": {
+          "expanded": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "resourcePackages": [
+    {
+      "name": "SharedResources",
+      "type": "SharedResources",
+      "items": [
+        {
+          "name": "Fluent2-CY26SU11",
+          "path": "BaseThemes/Fluent2-CY26SU11.json",
+          "type": "BaseTheme"
+        }
+      ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "cbn_enforcement_theme.json",
+          "path": "cbn_enforcement_theme.json",
+          "type": "CustomTheme"
+        },
+        {
+          "name": "dqi_hero_bg.svg",
+          "path": "dqi_hero_bg.svg",
+          "type": "Image"
+        },
+        {
+          "name": "dqi_kpi_bookings.svg",
+          "path": "dqi_kpi_bookings.svg",
+          "type": "Image"
+        },
+        {
+          "name": "dqi_kpi_margin.svg",
+          "path": "dqi_kpi_margin.svg",
+          "type": "Image"
+        },
+        {
+          "name": "dqi_kpi_revenue.svg",
+          "path": "dqi_kpi_revenue.svg",
+          "type": "Image"
+        },
+        {
+          "name": "dqi_live.svg",
+          "path": "dqi_live.svg",
+          "type": "Image"
+        },
+        {
+          "name": "dqi_logo.svg",
+          "path": "dqi_logo.svg",
+          "type": "Image"
+        },
+        {
+          "name": "dqi_nav_calendar.svg",
+          "path": "dqi_nav_calendar.svg",
+          "type": "Image"
+        },
+        {
+          "name": "dqi_nav_dashboard.svg",
+          "path": "dqi_nav_dashboard.svg",
+          "type": "Image"
+        },
+        {
+          "name": "dqi_nav_location.svg",
+          "path": "dqi_nav_location.svg",
+          "type": "Image"
+        },
+        {
+          "name": "dqi_nav_settings.svg",
+          "path": "dqi_nav_settings.svg",
+          "type": "Image"
+        },
+        {
+          "name": "dqi_sparkle.svg",
+          "path": "dqi_sparkle.svg",
+          "type": "Image"
+        },
+        {
+          "name": "v8_hero.svg",
+          "path": "v8_hero.svg",
+          "type": "Image"
+        },
+        {
+          "name": "v8_kpi_green_check_262.svg",
+          "path": "v8_kpi_green_check_262.svg",
+          "type": "Image"
+        },
+        {
+          "name": "v8_kpi_green_gauge_262.svg",
+          "path": "v8_kpi_green_gauge_262.svg",
+          "type": "Image"
+        },
+        {
+          "name": "v8_kpi_indigo_clock_262.svg",
+          "path": "v8_kpi_indigo_clock_262.svg",
+          "type": "Image"
+        },
+        {
+          "name": "v8_kpi_indigo_down_316.svg",
+          "path": "v8_kpi_indigo_down_316.svg",
+          "type": "Image"
+        },
+        {
+          "name": "v8_kpi_indigo_warn_262.svg",
+          "path": "v8_kpi_indigo_warn_262.svg",
+          "type": "Image"
+        },
+        {
+          "name": "v8_kpi_orange_clock_262.svg",
+          "path": "v8_kpi_orange_clock_262.svg",
+          "type": "Image"
+        },
+        {
+          "name": "v8_kpi_orange_penalty_262.svg",
+          "path": "v8_kpi_orange_penalty_262.svg",
+          "type": "Image"
+        },
+        {
+          "name": "v8_kpi_orange_repeat_316.svg",
+          "path": "v8_kpi_orange_repeat_316.svg",
+          "type": "Image"
+        },
+        {
+          "name": "v8_kpi_pink_bank_316.svg",
+          "path": "v8_kpi_pink_bank_316.svg",
+          "type": "Image"
+        },
+        {
+          "name": "v8_kpi_pink_cases_262.svg",
+          "path": "v8_kpi_pink_cases_262.svg",
+          "type": "Image"
+        },
+        {
+          "name": "v8_kpi_pink_warn_262.svg",
+          "path": "v8_kpi_pink_warn_262.svg",
+          "type": "Image"
+        },
+        {
+          "name": "v8_kpi_sky_invoice_262.svg",
+          "path": "v8_kpi_sky_invoice_262.svg",
+          "type": "Image"
+        },
+        {
+          "name": "v8_kpi_sky_penalty_316.svg",
+          "path": "v8_kpi_sky_penalty_316.svg",
+          "type": "Image"
+        },
+        {
+          "name": "v8_kpi_teal_ban_316.svg",
+          "path": "v8_kpi_teal_ban_316.svg",
+          "type": "Image"
+        },
+        {
+          "name": "v8_kpi_teal_naira_262.svg",
+          "path": "v8_kpi_teal_naira_262.svg",
+          "type": "Image"
+        },
+        {
+          "name": "v8_kpi_teal_swap_262.svg",
+          "path": "v8_kpi_teal_swap_262.svg",
+          "type": "Image"
+        },
+        {
+          "name": "v8_page.svg",
+          "path": "v8_page.svg",
+          "type": "Image"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "useStylableVisualContainerHeader": true,
+    "exportDataMode": "AllowSummarized",
+    "defaultDrillFilterOtherVisuals": true,
+    "allowChangeFilterTypes": true,
+    "useEnhancedTooltips": true,
+    "useDefaultAggregateDisplayName": true
+  },
+  "linguisticSchemaSyncVersion": 2
+}

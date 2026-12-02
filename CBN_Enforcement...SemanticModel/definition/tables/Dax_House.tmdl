@@ -1,0 +1,1852 @@
+/// Measure library for CBN Enforcement analysis
+table Dax_House
+	lineageTag: 700bf07f-acd9-4ecd-a110-e6a2576a38bb
+
+	measure 'Total Cases' = COUNTROWS ( Fact_Cases )
+		formatString: #,0
+		displayFolder: 01 Cases
+		lineageTag: c770fffe-552b-46d7-b1f6-e80ed6195bef
+
+	measure 'Closed Cases' = CALCULATE ( [Total Cases], Fact_Cases[Status] = "Closed" )
+		formatString: #,0
+		displayFolder: 01 Cases
+		lineageTag: 173c5fbf-6cb7-44c8-979e-cae51ceecd12
+
+	measure 'Open Cases' = CALCULATE ( [Total Cases], Fact_Cases[Status] IN { "Pending", "In Progress", "Appealed" } )
+		formatString: #,0
+		displayFolder: 01 Cases
+		lineageTag: 17aed806-3bc6-4a33-89d9-e70836dbe6d5
+
+	measure 'Pending Cases' = CALCULATE ( [Total Cases], Fact_Cases[Status] = "Pending" )
+		formatString: #,0
+		displayFolder: 01 Cases
+		lineageTag: fd653e11-9a45-4966-964f-fe25646178fb
+
+	measure 'In Progress Cases' = CALCULATE ( [Total Cases], Fact_Cases[Status] = "In Progress" )
+		formatString: #,0
+		displayFolder: 01 Cases
+		lineageTag: 7e3cf843-230c-4660-b46f-970f76bfc244
+
+	measure 'Appealed Cases' = CALCULATE ( [Total Cases], Fact_Cases[Status] = "Appealed" )
+		formatString: #,0
+		displayFolder: 01 Cases
+		lineageTag: 562c83b0-924b-4cc9-bee1-effb779df3f4
+
+	measure 'Case Closure Rate' = DIVIDE ( [Closed Cases], [Total Cases] )
+		formatString: 0.0%
+		displayFolder: 01 Cases
+		lineageTag: ea031f77-2e0a-4623-80e2-fbd902a7ab34
+
+	measure 'Banks with Cases' = DISTINCTCOUNT ( Fact_Cases[Licence_No] )
+		formatString: #,0
+		displayFolder: 01 Cases
+		lineageTag: 5c1e5abd-dde2-4599-9cef-faba53887fd7
+
+	measure 'Cases per Bank' = DIVIDE ( [Total Cases], [Banks with Cases] )
+		formatString: 0.0
+		displayFolder: 01 Cases
+		lineageTag: 9dfedad2-c793-4e9a-b599-11c774fa82fa
+
+	measure 'Cases Against Revoked Banks' = CALCULATE ( [Total Cases], Dim_Bank[Licence_Status] = "Revoked" )
+		formatString: #,0
+		displayFolder: 01 Cases
+		lineageTag: 3904a3e0-d5c4-4550-bc15-9da6f2a96484
+
+	/// Banks with 10 or more cases in the current filter context
+	measure 'Repeat Offender Banks' =
+			VAR Threshold = 10
+			RETURN
+			    COUNTROWS ( FILTER ( VALUES ( Dim_Bank[Licence_No] ), [Total Cases] >= Threshold ) ) + 0
+		formatString: #,0
+		displayFolder: 01 Cases
+		lineageTag: 06279357-89c6-4bab-9f21-f985f0ef2666
+
+	measure 'Cases Not Invoiced' = COUNTROWS ( EXCEPT ( VALUES ( Fact_Cases[Case_ID] ), VALUES ( Fact_Invoices[Case_ID] ) ) ) + 0
+		formatString: #,0
+		displayFolder: 01 Cases
+		lineageTag: afe32fb1-c0d8-4391-8add-d79be8f05b7a
+
+	measure 'Total Penalties Logged' = CALCULATE ( SUM ( Fact_Cases[Penalty_Amount] ), Fact_Cases[Penalty_Amount] > 0 )
+		formatString: ₦#,0
+		displayFolder: 02 Penalties
+		lineageTag: 23d6747c-6d88-4c20-8090-3d685661bd94
+
+	measure 'Average Penalty' = CALCULATE ( AVERAGE ( Fact_Cases[Penalty_Amount] ), Fact_Cases[Penalty_Amount] > 0 )
+		formatString: ₦#,0
+		displayFolder: 02 Penalties
+		lineageTag: 61afe0bd-c42e-494b-be91-15851dca4af9
+
+	measure 'Highest Penalty' = CALCULATE ( MAX ( Fact_Cases[Penalty_Amount] ), Fact_Cases[Penalty_Amount] > 0 )
+		formatString: ₦#,0
+		displayFolder: 02 Penalties
+		lineageTag: 3ac4eb2a-dee4-4c86-8e2c-18370f1eb775
+
+	measure 'Bank Rank by Penalties' =
+			IF (
+			    ISINSCOPE ( Dim_Bank[Bank_Name] ),
+			    RANKX ( ALL ( Dim_Bank[Bank_Name] ), [Total Penalties Logged], , DESC, DENSE )
+			)
+		formatString: 0
+		displayFolder: 02 Penalties
+		lineageTag: ffa602dd-b545-46bf-a356-d06aa1362a50
+
+	measure '% of Total Penalties' =
+			DIVIDE (
+			    [Total Penalties Logged],
+			    CALCULATE ( [Total Penalties Logged], REMOVEFILTERS ( Dim_Bank ), REMOVEFILTERS ( Fact_Cases[Category] ) )
+			)
+		formatString: 0.0%
+		displayFolder: 02 Penalties
+		lineageTag: e6c8373a-df7f-41c1-9d6b-a8ee200911fe
+
+	measure 'Top Offending Bank' =
+			VAR TopBank =
+			    TOPN ( 1, VALUES ( Dim_Bank[Bank_Name] ), [Total Penalties Logged], DESC )
+			RETURN
+			    CONCATENATEX ( TopBank, Dim_Bank[Bank_Name], ", " )
+		displayFolder: 02 Penalties
+		lineageTag: 7e511414-3f70-4a12-b2a0-b3d35487a2fc
+
+	measure 'Invoice Count' = COUNTROWS ( Fact_Invoices )
+		formatString: #,0
+		displayFolder: 03 Invoices
+		lineageTag: 2c1f0920-77f0-4f5d-9593-ed7f5351ea13
+
+	measure 'Total Invoiced' = SUM ( Fact_Invoices[Amount_Due] )
+		formatString: ₦#,0
+		displayFolder: 03 Invoices
+		lineageTag: adb80523-9209-4be3-a883-e7e454855cef
+
+	measure 'Amount Paid on Invoices' = SUM ( Fact_Invoices[Paid_To_Date] )
+		formatString: ₦#,0
+		displayFolder: 03 Invoices
+		lineageTag: 1f50f33c-054e-483f-a5aa-af45ec68a665
+
+	measure 'Outstanding Balance' = SUMX ( Fact_Invoices, MAX ( Fact_Invoices[Balance], 0 ) )
+		formatString: ₦#,0
+		displayFolder: 03 Invoices
+		lineageTag: d8f9fa5f-9236-43ca-ac9f-235186f59bb8
+
+	measure Overpayments = SUMX ( Fact_Invoices, MAX ( - Fact_Invoices[Balance], 0 ) )
+		formatString: ₦#,0
+		displayFolder: 03 Invoices
+		lineageTag: d72180cb-9dce-44d3-876b-3b4c5a3b8379
+
+	measure 'Collection Rate' = DIVIDE ( [Total Invoiced] - [Outstanding Balance], [Total Invoiced] )
+		formatString: 0.0%
+		displayFolder: 03 Invoices
+		lineageTag: d5136ae3-bc01-4dd3-a9b1-8135f61f4458
+
+	measure 'Fully Paid Invoices' = CALCULATE ( [Invoice Count], Fact_Invoices[Payment_Status] = "Fully paid" )
+		formatString: #,0
+		displayFolder: 03 Invoices
+		lineageTag: 66187bbb-d380-4da8-ace3-96278bb66e60
+
+	measure 'Part-Paid Invoices' = CALCULATE ( [Invoice Count], Fact_Invoices[Payment_Status] = "Part-paid" )
+		formatString: #,0
+		displayFolder: 03 Invoices
+		lineageTag: ea782f0c-8f8a-48b1-954a-5a2961e8a082
+
+	measure 'Unpaid Invoices' = CALCULATE ( [Invoice Count], Fact_Invoices[Payment_Status] = "Unpaid" )
+		formatString: #,0
+		displayFolder: 03 Invoices
+		lineageTag: 789bec30-3599-464d-9027-a87a9ee721bb
+
+	measure 'Overpaid Invoices' = CALCULATE ( [Invoice Count], Fact_Invoices[Payment_Status] = "Overpaid" )
+		formatString: #,0
+		displayFolder: 03 Invoices
+		lineageTag: 353489d5-79f2-4a4c-ab80-52c1aad17006
+
+	measure 'Overdue Invoices' = CALCULATE ( [Invoice Count], Fact_Invoices[Due_Date] < TODAY (), Fact_Invoices[Balance] > 0 ) + 0
+		formatString: #,0
+		displayFolder: 03 Invoices
+		lineageTag: 9b986cd2-4c39-45bc-855e-d160867a13d7
+
+	measure 'Overdue Amount' = CALCULATE ( [Outstanding Balance], Fact_Invoices[Due_Date] < TODAY () )
+		formatString: ₦#,0
+		displayFolder: 03 Invoices
+		lineageTag: 580b5555-1f48-41b8-935e-1999f28de161
+
+	measure '% Overdue' = DIVIDE ( [Overdue Amount], [Outstanding Balance] )
+		formatString: 0.0%
+		displayFolder: 03 Invoices
+		lineageTag: 836f13d2-00d9-4c9e-b091-335fdf9d0079
+
+	measure 'Amount Due by Due Date' = CALCULATE ( [Total Invoiced], USERELATIONSHIP ( 'Dim_Date.'[Date], Fact_Invoices[Due_Date] ) )
+		formatString: ₦#,0
+		displayFolder: 03 Invoices
+		lineageTag: 578621be-48c7-432d-8cd7-e64ce3284681
+
+	measure 'Payment Count' = COUNTROWS ( Fact_Payments )
+		formatString: #,0
+		displayFolder: 04 Payments
+		lineageTag: 893570f3-9979-419b-aa0f-12db7cb40ad6
+
+	measure 'Total Collected' = SUM ( Fact_Payments[Amount_Paid] )
+		formatString: ₦#,0
+		displayFolder: 04 Payments
+		lineageTag: 81fbd655-f5c4-41ef-aeee-4c7b2fb7c61b
+
+	measure 'Unmatched Payments' = CALCULATE ( [Payment Count], ISBLANK ( Fact_Payments[Matched_Invoice] ) ) + 0
+		formatString: #,0
+		displayFolder: 04 Payments
+		lineageTag: 5cd651e7-6869-4dd9-a658-ceb8efd650da
+
+	measure 'Unmatched Payments Amount' = CALCULATE ( [Total Collected], ISBLANK ( Fact_Payments[Matched_Invoice] ) )
+		formatString: ₦#,0
+		displayFolder: 04 Payments
+		lineageTag: 1b08e67d-6b8d-4f10-979e-b0c0ef9a729a
+
+	measure 'Payments Matched by Amount' = CALCULATE ( [Payment Count], Fact_Payments[Match_Method] = "Matched by bank + amount" )
+		formatString: #,0
+		displayFolder: 04 Payments
+		lineageTag: 9dfc5ac8-fc60-4153-afa4-1d2ce8f689aa
+
+	measure 'Avg Days to Pay' =
+			AVERAGEX (
+			    FILTER ( Fact_Payments, NOT ISBLANK ( Fact_Payments[Matched_Invoice] ) ),
+			    VAR Issued =
+			        LOOKUPVALUE ( Fact_Invoices[Issue_Date], Fact_Invoices[Invoice_No], Fact_Payments[Matched_Invoice] )
+			    RETURN
+			        DATEDIFF ( Issued, Fact_Payments[Payment_Date], DAY )
+			)
+		formatString: 0.0
+		displayFolder: 04 Payments
+		lineageTag: fe433941-d265-4974-8c1a-9c86dfd6f5da
+
+	measure 'Cases PY' = CALCULATE ( [Total Cases], SAMEPERIODLASTYEAR ( 'Dim_Date.'[Date] ) )
+		formatString: #,0
+		displayFolder: 05 Time Intelligence
+		lineageTag: e6c3dbed-e123-4929-a41d-3e0b6e29e723
+
+	measure 'Cases YoY %' =
+			VAR Cur = [Total Cases]
+			VAR Prev = [Cases PY]
+			RETURN IF ( NOT ISBLANK ( Prev ) && NOT ISBLANK ( Cur ), DIVIDE ( Cur - Prev, Prev ) )
+		formatString: 0.0%
+		displayFolder: 05 Time Intelligence
+		lineageTag: c20b086d-4cf0-426f-ab7a-50315e06da0b
+
+	measure 'Cases PM' = CALCULATE ( [Total Cases], DATEADD ( 'Dim_Date.'[Date], -1, MONTH ) )
+		formatString: #,0
+		displayFolder: 05 Time Intelligence
+		lineageTag: f553bc62-5a40-496a-b320-97bf4ade8535
+
+	measure 'Cases MoM %' =
+			VAR Cur = [Total Cases]
+			VAR Prev = [Cases PM]
+			RETURN IF ( NOT ISBLANK ( Prev ) && NOT ISBLANK ( Cur ), DIVIDE ( Cur - Prev, Prev ) )
+		formatString: 0.0%
+		displayFolder: 05 Time Intelligence
+		lineageTag: 5e085506-18b7-42bc-9d87-8c5dda501a97
+
+	measure 'Penalties Logged YTD' = TOTALYTD ( [Total Penalties Logged], 'Dim_Date.'[Date] )
+		formatString: ₦#,0
+		displayFolder: 05 Time Intelligence
+		lineageTag: 66818881-4bdb-4aab-aae3-0a05ba709d8e
+
+	measure 'Penalties Logged PY' = CALCULATE ( [Total Penalties Logged], SAMEPERIODLASTYEAR ( 'Dim_Date.'[Date] ) )
+		formatString: ₦#,0
+		displayFolder: 05 Time Intelligence
+		lineageTag: 9bb614a7-6da2-45fb-9689-2ddc853ec0d5
+
+	measure 'Penalties YoY %' =
+			VAR Cur = [Total Penalties Logged]
+			VAR Prev = [Penalties Logged PY]
+			RETURN IF ( NOT ISBLANK ( Prev ) && NOT ISBLANK ( Cur ), DIVIDE ( Cur - Prev, Prev ) )
+		formatString: 0.0%
+		displayFolder: 05 Time Intelligence
+		lineageTag: 2593870f-04ad-4924-ac8d-2e0464331359
+
+	measure 'Invoiced PY' = CALCULATE ( [Total Invoiced], SAMEPERIODLASTYEAR ( 'Dim_Date.'[Date] ) )
+		formatString: ₦#,0
+		displayFolder: 05 Time Intelligence
+		lineageTag: 31b0b7d8-5742-4046-9944-a1e5d3dd136c
+
+	measure 'Invoiced YoY %' =
+			VAR Cur = [Total Invoiced]
+			VAR Prev = [Invoiced PY]
+			RETURN IF ( NOT ISBLANK ( Prev ) && NOT ISBLANK ( Cur ), DIVIDE ( Cur - Prev, Prev ) )
+		formatString: 0.0%
+		displayFolder: 05 Time Intelligence
+		lineageTag: 0206663f-1c8f-4b10-a3e2-0090338d96c6
+
+	measure 'Collected YTD' = TOTALYTD ( [Total Collected], 'Dim_Date.'[Date] )
+		formatString: ₦#,0
+		displayFolder: 05 Time Intelligence
+		lineageTag: d91124e0-a455-4660-af77-82ce63ad42f8
+
+	measure 'Collected PY' = CALCULATE ( [Total Collected], SAMEPERIODLASTYEAR ( 'Dim_Date.'[Date] ) )
+		formatString: ₦#,0
+		displayFolder: 05 Time Intelligence
+		lineageTag: dbdefb5c-d775-41e9-8f49-3d0c10dec403
+
+	measure 'Collected YoY %' =
+			VAR Cur = [Total Collected]
+			VAR Prev = [Collected PY]
+			RETURN IF ( NOT ISBLANK ( Prev ) && NOT ISBLANK ( Cur ), DIVIDE ( Cur - Prev, Prev ) )
+		formatString: 0.0%
+		displayFolder: 05 Time Intelligence
+		lineageTag: 39c3f391-c948-4e1f-a164-40a704e9aaa3
+
+	/// Arrow + % change vs same period last year
+	measure 'Cases YoY Trend' =
+			VAR Cur = [Total Cases]
+			VAR Chg = [Cases YoY %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( Cur ), BLANK (),
+			        ISBLANK ( Chg ), "– no prior year",
+			        Chg > 0, "▲ " & FORMAT ( Chg, "0.0%" ) & " vs PY",
+			        Chg < 0, "▼ " & FORMAT ( ABS ( Chg ), "0.0%" ) & " vs PY",
+			        "► 0.0% vs PY"
+			    )
+		displayFolder: 06 Dynamic Indicators
+		lineageTag: f8d8a5d1-3453-431c-9943-494bca559cec
+
+	measure 'Cases MoM Trend' =
+			VAR Cur = [Total Cases]
+			VAR Chg = [Cases MoM %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( Cur ), BLANK (),
+			        ISBLANK ( Chg ), "– no prior month",
+			        Chg > 0, "▲ " & FORMAT ( Chg, "0.0%" ) & " vs PM",
+			        Chg < 0, "▼ " & FORMAT ( ABS ( Chg ), "0.0%" ) & " vs PM",
+			        "► 0.0% vs PM"
+			    )
+		displayFolder: 06 Dynamic Indicators
+		lineageTag: 65ad30da-6c84-425e-a48e-f8440e0404b0
+
+	measure 'Penalties YoY Trend' =
+			VAR Cur = [Total Penalties Logged]
+			VAR Chg = [Penalties YoY %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( Cur ), BLANK (),
+			        ISBLANK ( Chg ), "– no prior year",
+			        Chg > 0, "▲ " & FORMAT ( Chg, "0.0%" ) & " vs PY",
+			        Chg < 0, "▼ " & FORMAT ( ABS ( Chg ), "0.0%" ) & " vs PY",
+			        "► 0.0% vs PY"
+			    )
+		displayFolder: 06 Dynamic Indicators
+		lineageTag: 8933824e-5113-4283-bb0c-71419a2ca0e1
+
+	measure 'Invoiced YoY Trend' =
+			VAR Cur = [Total Invoiced]
+			VAR Chg = [Invoiced YoY %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( Cur ), BLANK (),
+			        ISBLANK ( Chg ), "– no prior year",
+			        Chg > 0, "▲ " & FORMAT ( Chg, "0.0%" ) & " vs PY",
+			        Chg < 0, "▼ " & FORMAT ( ABS ( Chg ), "0.0%" ) & " vs PY",
+			        "► 0.0% vs PY"
+			    )
+		displayFolder: 06 Dynamic Indicators
+		lineageTag: 5d4a2b32-fc3d-4008-913c-c7e1b22a8ab6
+
+	measure 'Collected YoY Trend' =
+			VAR Cur = [Total Collected]
+			VAR Chg = [Collected YoY %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( Cur ), BLANK (),
+			        ISBLANK ( Chg ), "– no prior year",
+			        Chg > 0, "▲ " & FORMAT ( Chg, "0.0%" ) & " vs PY",
+			        Chg < 0, "▼ " & FORMAT ( ABS ( Chg ), "0.0%" ) & " vs PY",
+			        "► 0.0% vs PY"
+			    )
+		displayFolder: 06 Dynamic Indicators
+		lineageTag: 394fafe6-5762-4e1a-a8b2-c15cc0b78034
+
+	/// For conditional formatting (Field value). More cases = red
+	measure 'Cases Trend Colour' =
+			VAR Chg = [Cases YoY %]
+			RETURN SWITCH ( TRUE (), ISBLANK ( [Total Cases] ), BLANK (), ISBLANK ( Chg ), "#8A8A8A", Chg > 0, "#D64550", Chg < 0, "#1A9E5C", "#8A8A8A" )
+		displayFolder: 06 Dynamic Indicators
+		lineageTag: febc590e-e601-4e2e-8614-5a1c4563d32d
+
+	/// For conditional formatting (Field value). Higher penalties = red
+	measure 'Penalties Trend Colour' =
+			VAR Chg = [Penalties YoY %]
+			RETURN SWITCH ( TRUE (), ISBLANK ( [Total Penalties Logged] ), BLANK (), ISBLANK ( Chg ), "#8A8A8A", Chg > 0, "#D64550", Chg < 0, "#1A9E5C", "#8A8A8A" )
+		displayFolder: 06 Dynamic Indicators
+		lineageTag: 88a2db97-4998-4e3e-8c25-3fa37735ab9d
+
+	/// For conditional formatting (Field value). Higher collections = green
+	measure 'Collected Trend Colour' =
+			VAR Chg = [Collected YoY %]
+			RETURN SWITCH ( TRUE (), ISBLANK ( [Total Collected] ), BLANK (), ISBLANK ( Chg ), "#8A8A8A", Chg > 0, "#1A9E5C", Chg < 0, "#D64550", "#8A8A8A" )
+		displayFolder: 06 Dynamic Indicators
+		lineageTag: 273f5cd9-e6f0-4804-aaf3-e025a79b44a4
+
+	measure 'Collection Rate Target' = 0.90
+		formatString: 0%
+		displayFolder: 06 Dynamic Indicators
+		lineageTag: f611cc9a-d9b8-40f9-afc4-e2b21ea8dd69
+
+	measure 'Collection Rate Status' = ```
+			VAR R = [Collection Rate]
+			VAR T = [Collection Rate Target]
+			RETURN
+			    IF (
+			        ISBLANK ( R ), BLANK (),
+			        IF ( R >= T,
+			            "▲ " & FORMAT ( R, "0.0%" ) & " – on target",
+			            "▼ " & FORMAT ( R, "0.0%" ) 
+			        )
+			    )
+			```
+		displayFolder: 06 Dynamic Indicators
+		lineageTag: f03f3fd4-c3a8-4e53-b4ba-3514b1fd781f
+
+	measure 'Collection Rate Colour' =
+			VAR R = [Collection Rate]
+			RETURN SWITCH ( TRUE (), ISBLANK ( R ), "#8A8A8A", R >= [Collection Rate Target], "#1A9E5C", R >= 0.75, "#E8A33D", "#D64550" )
+		displayFolder: 06 Dynamic Indicators
+		lineageTag: c7680d0a-2bec-43e0-adf0-4c67bf304c3e
+
+	measure 'Overdue Colour' = IF ( ISBLANK ( [Invoice Count] ), BLANK (), IF ( [Overdue Invoices] > 0, "#D64550", "#1A9E5C" ) )
+		displayFolder: 06 Dynamic Indicators
+		lineageTag: 334c3f0c-811a-4a4f-8155-db5692468983
+
+	/// Use in visual/page titles via fx
+	measure 'Dynamic Title' =
+			VAR Bank = SELECTEDVALUE ( Dim_Bank[Bank_Name], "All Banks" )
+			VAR FirstD = CALCULATE ( MIN ( Fact_Cases[Date_Reported] ), Fact_Cases[Date_Reported] <= TODAY () )
+			VAR LastD = CALCULATE ( MAX ( Fact_Cases[Date_Reported] ), Fact_Cases[Date_Reported] <= TODAY () )
+			RETURN
+			    "CBN Enforcement Overview – " & Bank
+			        & IF ( NOT ISBLANK ( FirstD ), " | " & FORMAT ( FirstD, "MMM yyyy" ) & " to " & FORMAT ( LastD, "MMM yyyy" ) )
+		displayFolder: 06 Dynamic Indicators
+		lineageTag: 94ceeae9-4d20-4e1f-8785-673af953db80
+
+	measure 'Report Date Label' = "Data as at " & FORMAT ( TODAY (), "dd mmm yyyy" )
+		displayFolder: 06 Dynamic Indicators
+		lineageTag: 62244f7e-c209-476e-a844-58d66d99a6aa
+
+	measure 'Cases with Data Issues' =
+			CALCULATE (
+			    [Total Cases],
+			    FILTER (
+			        Fact_Cases,
+			        CONTAINSSTRING ( Fact_Cases[Data_Flag], "amount" )
+			            || CONTAINSSTRING ( Fact_Cases[Data_Flag], "Future" )
+			    )
+			) + 0
+		formatString: #,0
+		displayFolder: 07 Data Quality
+		lineageTag: 143a8730-18fd-47b0-8485-d716eebbad60
+
+	measure 'Invoices with Data Issues' = CALCULATE ( [Invoice Count], Fact_Invoices[Data_Flag] <> "OK" ) + 0
+		formatString: #,0
+		displayFolder: 07 Data Quality
+		lineageTag: 7bf9ffe6-f509-4ad7-9816-27b5cf8db4b4
+
+	measure 'Data Quality Score' =
+			1
+			    - DIVIDE (
+			        [Cases with Data Issues] + [Invoices with Data Issues] + [Unmatched Payments],
+			        [Total Cases] + [Invoice Count] + [Payment Count]
+			    )
+		formatString: 0.0%
+		displayFolder: 07 Data Quality
+		lineageTag: 57d98185-60ed-4487-8850-23660033d102
+
+	/// Breach with the highest penalties in the current filter (short label)
+	measure 'Top Breach Type' =
+			VAR TopB = TOPN ( 1, VALUES ( Fact_Cases[Breach_Short] ), [Total Penalties Logged], DESC )
+			RETURN CONCATENATEX ( TopB, Fact_Cases[Breach_Short], ", " )
+		displayFolder: 02 Penalties
+		lineageTag: 53c6e0b5-540b-4418-92d0-3a3aef2b9574
+
+	measure 'KPI Focus Year' =
+			VAR Latest =
+			    YEAR (
+			        CALCULATE (
+			            MAX ( Fact_Cases[Date_Reported] ),
+			            REMOVEFILTERS (),
+			            Fact_Cases[Date_Reported] <= TODAY ()
+			        )
+			    )
+			RETURN
+			    IF ( ISFILTERED ( 'Dim_Date.'[Year] ), MAX ( 'Dim_Date.'[Year] ), Latest )
+		formatString: 0
+		displayFolder: 08 KPI Cards
+		lineageTag: 67fc2420-edd1-4ef7-9ae1-dd7f05246c0f
+
+	measure 'KPI Period Label' =
+			VAR Y = [KPI Focus Year]
+			RETURN
+			    IF (
+			        ISFILTERED ( 'Dim_Date.'[Year] ),
+			        "Showing " & Y & "  ·  change vs " & ( Y - 1 ),
+			        "All-time totals  ·  change: " & Y & " vs " & ( Y - 1 )
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: 689d3d8b-2ac2-4800-b413-c7f893d0da09
+
+	measure 'KPI Cases Value' = FORMAT ( [Total Cases], "#,0" )
+		displayFolder: 08 KPI Cards
+		lineageTag: aa892ac3-2c8f-4822-a9b9-adc07fe4387a
+
+	measure 'KPI Cases CY' =
+			VAR Y = [KPI Focus Year]
+			RETURN CALCULATE ( [Total Cases], 'Dim_Date.'[Year] = Y )
+		displayFolder: 08 KPI Cards
+		lineageTag: a346a869-2059-43cf-b2ab-1cb2a9165a55
+
+	measure 'KPI Cases PY' =
+			VAR Y = [KPI Focus Year]
+			RETURN CALCULATE ( [Total Cases], 'Dim_Date.'[Year] = Y - 1 )
+		displayFolder: 08 KPI Cards
+		lineageTag: 0a871399-06ec-4399-8331-da95bbcf9ab0
+
+	measure 'KPI Cases Var %' = DIVIDE ( [KPI Cases CY] - [KPI Cases PY], [KPI Cases PY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 08 KPI Cards
+		lineageTag: ee336f1d-60d2-4770-9886-a7733eeb2052
+
+	measure 'KPI Cases Var Label' =
+			VAR Chg = [KPI Cases Var %]
+			VAR Y = [KPI Focus Year]
+			VAR Period = Y & " vs " & ( Y - 1 )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( [KPI Cases PY] ) || ISBLANK ( [KPI Cases CY] ), "–  no data for " & Period,
+			        Chg > 0, "▲ " & FORMAT ( Chg, "0.0%" ) & "   " & Period,
+			        Chg < 0, "▼ " & FORMAT ( ABS ( Chg ), "0.0%" ) & "   " & Period,
+			        "► 0.0%   " & Period
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: 47c17ba2-f373-4448-8ed1-fca2bf46e71e
+
+	measure 'KPI Cases Var Colour' =
+			VAR Chg = [KPI Cases Var %]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( Chg ), "#77837D", Chg > 0, "#B91C1C", Chg < 0, "#15803D", "#77837D" )
+		displayFolder: 08 KPI Cards
+		lineageTag: 71f8516c-b8d6-41be-a18a-536419dea764
+
+	measure 'KPI Cases Var Colour Dark' =
+			VAR Chg = [KPI Cases Var %]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( Chg ), "#E3E8EF", Chg > 0, "#FFD1D1", Chg < 0, "#B9F6CA", "#E3E8EF" )
+		displayFolder: 08 KPI Cards
+		lineageTag: c136c870-d1c4-4c4c-b600-54ce305399aa
+
+	measure 'KPI Penalties Value' =
+			VAR v = [Total Penalties Logged]
+			RETURN
+			    IF (
+			        ISBLANK ( v ), "–",
+			        "₦" & IF ( ABS ( v ) >= 1e9, FORMAT ( v / 1e9, "#,0.00" ) & "bn", FORMAT ( v / 1e6, "#,0.0" ) & "M" )
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: 5ae39d8c-2f9b-4a6b-b68e-ed513328c6a7
+
+	measure 'KPI Penalties CY' =
+			VAR Y = [KPI Focus Year]
+			RETURN CALCULATE ( [Total Penalties Logged], 'Dim_Date.'[Year] = Y )
+		displayFolder: 08 KPI Cards
+		lineageTag: 93f77c61-e09d-4720-84b4-6b07e7960b22
+
+	measure 'KPI Penalties PY' =
+			VAR Y = [KPI Focus Year]
+			RETURN CALCULATE ( [Total Penalties Logged], 'Dim_Date.'[Year] = Y - 1 )
+		displayFolder: 08 KPI Cards
+		lineageTag: 738ed1dd-3f21-4dfe-9bfc-830c5fb63956
+
+	measure 'KPI Penalties Var %' = DIVIDE ( [KPI Penalties CY] - [KPI Penalties PY], [KPI Penalties PY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 08 KPI Cards
+		lineageTag: ecd438e9-3645-4b10-ace1-f38aa318f1b2
+
+	measure 'KPI Penalties Var Label' =
+			VAR Chg = [KPI Penalties Var %]
+			VAR Y = [KPI Focus Year]
+			VAR Period = Y & " vs " & ( Y - 1 )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( [KPI Penalties PY] ) || ISBLANK ( [KPI Penalties CY] ), "–  no data for " & Period,
+			        Chg > 0, "▲ " & FORMAT ( Chg, "0.0%" ) & "   " & Period,
+			        Chg < 0, "▼ " & FORMAT ( ABS ( Chg ), "0.0%" ) & "   " & Period,
+			        "► 0.0%   " & Period
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: d143f152-966a-412d-a7a9-ae071c579aa3
+
+	measure 'KPI Penalties Var Colour' =
+			VAR Chg = [KPI Penalties Var %]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( Chg ), "#77837D", Chg > 0, "#B91C1C", Chg < 0, "#15803D", "#77837D" )
+		displayFolder: 08 KPI Cards
+		lineageTag: 7a655901-94eb-4fd8-9d29-e2a4bdfcffb0
+
+	measure 'KPI Penalties Var Colour Dark' =
+			VAR Chg = [KPI Penalties Var %]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( Chg ), "#E3E8EF", Chg > 0, "#FFD1D1", Chg < 0, "#B9F6CA", "#E3E8EF" )
+		displayFolder: 08 KPI Cards
+		lineageTag: 106d8d80-79a4-4d41-8640-dc897906747d
+
+	measure 'KPI Collected Value' =
+			VAR v = [Total Collected]
+			RETURN
+			    IF (
+			        ISBLANK ( v ), "–",
+			        "₦" & IF ( ABS ( v ) >= 1e9, FORMAT ( v / 1e9, "#,0.00" ) & "bn", FORMAT ( v / 1e6, "#,0.0" ) & "M" )
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: 2b980c43-d06f-4c6c-9fb3-6be5e0951bea
+
+	measure 'KPI Collected CY' =
+			VAR Y = [KPI Focus Year]
+			RETURN CALCULATE ( [Total Collected], 'Dim_Date.'[Year] = Y )
+		displayFolder: 08 KPI Cards
+		lineageTag: 1437f11d-d4fe-4b49-92e9-d522f2f1ddcc
+
+	measure 'KPI Collected PY' =
+			VAR Y = [KPI Focus Year]
+			RETURN CALCULATE ( [Total Collected], 'Dim_Date.'[Year] = Y - 1 )
+		displayFolder: 08 KPI Cards
+		lineageTag: ab2ada9b-b875-422f-8a9f-46130e38a808
+
+	measure 'KPI Collected Var %' = DIVIDE ( [KPI Collected CY] - [KPI Collected PY], [KPI Collected PY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 08 KPI Cards
+		lineageTag: 2a842ae0-ee60-4962-a837-754acd405896
+
+	measure 'KPI Collected Var Label' =
+			VAR Chg = [KPI Collected Var %]
+			VAR Y = [KPI Focus Year]
+			VAR Period = Y & " vs " & ( Y - 1 )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( [KPI Collected PY] ) || ISBLANK ( [KPI Collected CY] ), "–  no data for " & Period,
+			        Chg > 0, "▲ " & FORMAT ( Chg, "0.0%" ) & "   " & Period,
+			        Chg < 0, "▼ " & FORMAT ( ABS ( Chg ), "0.0%" ) & "   " & Period,
+			        "► 0.0%   " & Period
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: 9440274b-b1b5-4115-8bed-a0bdf10c251e
+
+	measure 'KPI Collected Var Colour' =
+			VAR Chg = [KPI Collected Var %]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( Chg ), "#77837D", Chg > 0, "#15803D", Chg < 0, "#B91C1C", "#77837D" )
+		displayFolder: 08 KPI Cards
+		lineageTag: 71bdc1a9-f531-42f0-befd-0628546b4042
+
+	measure 'KPI Collected Var Colour Dark' =
+			VAR Chg = [KPI Collected Var %]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( Chg ), "#E3E8EF", Chg > 0, "#B9F6CA", Chg < 0, "#FFD1D1", "#E3E8EF" )
+		displayFolder: 08 KPI Cards
+		lineageTag: 67531670-961f-4897-9c42-bb9ea9ccf2ed
+
+	measure 'KPI Outstanding Value' =
+			VAR v = [Outstanding Balance]
+			RETURN
+			    IF (
+			        ISBLANK ( v ), "–",
+			        "₦" & IF ( ABS ( v ) >= 1e9, FORMAT ( v / 1e9, "#,0.00" ) & "bn", FORMAT ( v / 1e6, "#,0.0" ) & "M" )
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: cc056654-e6b7-44dd-9ba5-68d83f0736a1
+
+	measure 'KPI Outstanding CY' =
+			VAR Y = [KPI Focus Year]
+			RETURN CALCULATE ( [Outstanding Balance], 'Dim_Date.'[Year] = Y )
+		displayFolder: 08 KPI Cards
+		lineageTag: 12ec7e1c-7f76-40a0-a381-93d9edd7cca2
+
+	measure 'KPI Outstanding PY' =
+			VAR Y = [KPI Focus Year]
+			RETURN CALCULATE ( [Outstanding Balance], 'Dim_Date.'[Year] = Y - 1 )
+		displayFolder: 08 KPI Cards
+		lineageTag: f8c84c14-c883-410d-aad4-d43a225deee4
+
+	measure 'KPI Outstanding Var %' = DIVIDE ( [KPI Outstanding CY] - [KPI Outstanding PY], [KPI Outstanding PY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 08 KPI Cards
+		lineageTag: 89d7e6a8-71d2-4ac1-9642-43ee1304fc54
+
+	measure 'KPI Outstanding Var Label' =
+			VAR Chg = [KPI Outstanding Var %]
+			VAR Y = [KPI Focus Year]
+			VAR Period = Y & " vs " & ( Y - 1 )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( [KPI Outstanding PY] ) || ISBLANK ( [KPI Outstanding CY] ), "–  no data for " & Period,
+			        Chg > 0, "▲ " & FORMAT ( Chg, "0.0%" ) & "   " & Period,
+			        Chg < 0, "▼ " & FORMAT ( ABS ( Chg ), "0.0%" ) & "   " & Period,
+			        "► 0.0%   " & Period
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: 93535c57-38cf-40ff-843e-5f6161fdcffa
+
+	measure 'KPI Outstanding Var Colour' =
+			VAR Chg = [KPI Outstanding Var %]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( Chg ), "#77837D", Chg > 0, "#B91C1C", Chg < 0, "#15803D", "#77837D" )
+		displayFolder: 08 KPI Cards
+		lineageTag: 69d9ef01-165d-4a48-a0b0-ad5a66bcb627
+
+	measure 'KPI Outstanding Var Colour Dark' =
+			VAR Chg = [KPI Outstanding Var %]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( Chg ), "#E3E8EF", Chg > 0, "#FFD1D1", Chg < 0, "#B9F6CA", "#E3E8EF" )
+		displayFolder: 08 KPI Cards
+		lineageTag: d8be659b-ee33-4786-aa5d-ee55e5753249
+
+	measure 'KPI Invoiced Value' =
+			VAR v = [Total Invoiced]
+			RETURN
+			    IF (
+			        ISBLANK ( v ), "–",
+			        "₦" & IF ( ABS ( v ) >= 1e9, FORMAT ( v / 1e9, "#,0.00" ) & "bn", FORMAT ( v / 1e6, "#,0.0" ) & "M" )
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: 6ff0e2e5-5548-4165-8b0e-cc6639af6bd2
+
+	measure 'KPI Invoiced CY' =
+			VAR Y = [KPI Focus Year]
+			RETURN CALCULATE ( [Total Invoiced], 'Dim_Date.'[Year] = Y )
+		displayFolder: 08 KPI Cards
+		lineageTag: 194e2964-ab55-43f5-88da-af38fdb45724
+
+	measure 'KPI Invoiced PY' =
+			VAR Y = [KPI Focus Year]
+			RETURN CALCULATE ( [Total Invoiced], 'Dim_Date.'[Year] = Y - 1 )
+		displayFolder: 08 KPI Cards
+		lineageTag: ca0c68d5-4acf-4f00-a57c-8b85180c344c
+
+	measure 'KPI Invoiced Var %' = DIVIDE ( [KPI Invoiced CY] - [KPI Invoiced PY], [KPI Invoiced PY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 08 KPI Cards
+		lineageTag: 76684dca-59ad-4dbc-86fb-c6d138724e8e
+
+	measure 'KPI Invoiced Var Label' =
+			VAR Chg = [KPI Invoiced Var %]
+			VAR Y = [KPI Focus Year]
+			VAR Period = Y & " vs " & ( Y - 1 )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( [KPI Invoiced PY] ) || ISBLANK ( [KPI Invoiced CY] ), "–  no data for " & Period,
+			        Chg > 0, "▲ " & FORMAT ( Chg, "0.0%" ) & "   " & Period,
+			        Chg < 0, "▼ " & FORMAT ( ABS ( Chg ), "0.0%" ) & "   " & Period,
+			        "► 0.0%   " & Period
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: de0863fc-4f8c-470d-8987-7c282263ab13
+
+	measure 'KPI Invoiced Var Colour' =
+			VAR Chg = [KPI Invoiced Var %]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( Chg ), "#77837D", Chg > 0, "#15803D", Chg < 0, "#B91C1C", "#77837D" )
+		displayFolder: 08 KPI Cards
+		lineageTag: cff16bb1-ec30-4c6d-835f-583ae2bf0f86
+
+	measure 'KPI Invoiced Var Colour Dark' =
+			VAR Chg = [KPI Invoiced Var %]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( Chg ), "#E3E8EF", Chg > 0, "#B9F6CA", Chg < 0, "#FFD1D1", "#E3E8EF" )
+		displayFolder: 08 KPI Cards
+		lineageTag: 0f034def-d21e-42e6-8456-33801b17f789
+
+	measure 'KPI Overdue Value' = FORMAT ( [Overdue Invoices], "#,0" )
+		displayFolder: 08 KPI Cards
+		lineageTag: 47efa7ca-8d81-44d4-b36d-8166bb0d78f3
+
+	measure 'KPI Overdue CY' =
+			VAR Y = [KPI Focus Year]
+			RETURN CALCULATE ( [Overdue Invoices], 'Dim_Date.'[Year] = Y )
+		displayFolder: 08 KPI Cards
+		lineageTag: 11f5e168-0db2-4416-9100-1936ddd46903
+
+	measure 'KPI Overdue PY' =
+			VAR Y = [KPI Focus Year]
+			RETURN CALCULATE ( [Overdue Invoices], 'Dim_Date.'[Year] = Y - 1 )
+		displayFolder: 08 KPI Cards
+		lineageTag: 3045e51a-c561-409a-b107-9021870c7daa
+
+	measure 'KPI Overdue Var %' = DIVIDE ( [KPI Overdue CY] - [KPI Overdue PY], [KPI Overdue PY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 08 KPI Cards
+		lineageTag: d910cd21-053e-43de-bb47-fe0d63ab5eb9
+
+	measure 'KPI Overdue Var Label' =
+			VAR Chg = [KPI Overdue Var %]
+			VAR Y = [KPI Focus Year]
+			VAR Period = Y & " vs " & ( Y - 1 )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( [KPI Overdue PY] ) || ISBLANK ( [KPI Overdue CY] ), "–  no data for " & Period,
+			        Chg > 0, "▲ " & FORMAT ( Chg, "0.0%" ) & "   " & Period,
+			        Chg < 0, "▼ " & FORMAT ( ABS ( Chg ), "0.0%" ) & "   " & Period,
+			        "► 0.0%   " & Period
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: a4613b05-93ef-40da-8a96-6cca1813e409
+
+	measure 'KPI Overdue Var Colour' =
+			VAR Chg = [KPI Overdue Var %]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( Chg ), "#77837D", Chg > 0, "#B91C1C", Chg < 0, "#15803D", "#77837D" )
+		displayFolder: 08 KPI Cards
+		lineageTag: 608f45aa-4750-47de-9f8d-898882c0eccf
+
+	measure 'KPI Overdue Var Colour Dark' =
+			VAR Chg = [KPI Overdue Var %]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( Chg ), "#E3E8EF", Chg > 0, "#FFD1D1", Chg < 0, "#B9F6CA", "#E3E8EF" )
+		displayFolder: 08 KPI Cards
+		lineageTag: 9b1e79f9-da22-4f65-9521-3b91cf0f42ae
+
+	measure 'KPI Days Value' = FORMAT ( [Avg Days to Pay], "#,0.0" ) & " days"
+		displayFolder: 08 KPI Cards
+		lineageTag: 48034809-0c6a-4312-8b80-d63fd842b9a8
+
+	measure 'KPI Days CY' =
+			VAR Y = [KPI Focus Year]
+			RETURN CALCULATE ( [Avg Days to Pay], 'Dim_Date.'[Year] = Y )
+		displayFolder: 08 KPI Cards
+		lineageTag: 2e62083c-d240-4f8a-8a30-09ccba60373d
+
+	measure 'KPI Days PY' =
+			VAR Y = [KPI Focus Year]
+			RETURN CALCULATE ( [Avg Days to Pay], 'Dim_Date.'[Year] = Y - 1 )
+		displayFolder: 08 KPI Cards
+		lineageTag: 96ea0256-2bcb-410f-bda0-53a44fba3a58
+
+	measure 'KPI Days Var %' = DIVIDE ( [KPI Days CY] - [KPI Days PY], [KPI Days PY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 08 KPI Cards
+		lineageTag: 4d171df0-73c7-48b0-bfa9-5cbd595fcd89
+
+	measure 'KPI Days Var Label' =
+			VAR Chg = [KPI Days Var %]
+			VAR Y = [KPI Focus Year]
+			VAR Period = Y & " vs " & ( Y - 1 )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( [KPI Days PY] ) || ISBLANK ( [KPI Days CY] ), "–  no data for " & Period,
+			        Chg > 0, "▲ " & FORMAT ( Chg, "0.0%" ) & "   " & Period,
+			        Chg < 0, "▼ " & FORMAT ( ABS ( Chg ), "0.0%" ) & "   " & Period,
+			        "► 0.0%   " & Period
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: 7b92a062-ecdf-45ab-a834-0015b15c1980
+
+	measure 'KPI Days Var Colour' =
+			VAR Chg = [KPI Days Var %]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( Chg ), "#77837D", Chg > 0, "#B91C1C", Chg < 0, "#15803D", "#77837D" )
+		displayFolder: 08 KPI Cards
+		lineageTag: c187a259-80b8-42ee-a212-e2a4fd4652cd
+
+	measure 'KPI Days Var Colour Dark' =
+			VAR Chg = [KPI Days Var %]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( Chg ), "#E3E8EF", Chg > 0, "#FFD1D1", Chg < 0, "#B9F6CA", "#E3E8EF" )
+		displayFolder: 08 KPI Cards
+		lineageTag: a884d94e-9a94-4298-a97a-e5a87c1675f6
+
+	measure 'KPI Unmatched Value' =
+			VAR v = [Unmatched Payments Amount]
+			RETURN
+			    IF (
+			        ISBLANK ( v ), "–",
+			        "₦" & IF ( ABS ( v ) >= 1e9, FORMAT ( v / 1e9, "#,0.00" ) & "bn", FORMAT ( v / 1e6, "#,0.0" ) & "M" )
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: bd02ea9c-25fe-44a8-bb70-d101a699c0ae
+
+	measure 'KPI Unmatched CY' =
+			VAR Y = [KPI Focus Year]
+			RETURN CALCULATE ( [Unmatched Payments Amount], 'Dim_Date.'[Year] = Y )
+		displayFolder: 08 KPI Cards
+		lineageTag: 6a5279b6-55d5-44f8-8104-2caf18bc20bb
+
+	measure 'KPI Unmatched PY' =
+			VAR Y = [KPI Focus Year]
+			RETURN CALCULATE ( [Unmatched Payments Amount], 'Dim_Date.'[Year] = Y - 1 )
+		displayFolder: 08 KPI Cards
+		lineageTag: 46533ea9-2497-4326-b394-cdd3927b43a9
+
+	measure 'KPI Unmatched Var %' = DIVIDE ( [KPI Unmatched CY] - [KPI Unmatched PY], [KPI Unmatched PY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 08 KPI Cards
+		lineageTag: e3c07f8a-eef8-491f-8984-94c26356f874
+
+	measure 'KPI Unmatched Var Label' =
+			VAR Chg = [KPI Unmatched Var %]
+			VAR Y = [KPI Focus Year]
+			VAR Period = Y & " vs " & ( Y - 1 )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( [KPI Unmatched PY] ) || ISBLANK ( [KPI Unmatched CY] ), "–  no data for " & Period,
+			        Chg > 0, "▲ " & FORMAT ( Chg, "0.0%" ) & "   " & Period,
+			        Chg < 0, "▼ " & FORMAT ( ABS ( Chg ), "0.0%" ) & "   " & Period,
+			        "► 0.0%   " & Period
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: fe11c17a-3b55-4e51-ada9-c9aa6b90cb0b
+
+	measure 'KPI Unmatched Var Colour' =
+			VAR Chg = [KPI Unmatched Var %]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( Chg ), "#77837D", Chg > 0, "#B91C1C", Chg < 0, "#15803D", "#77837D" )
+		displayFolder: 08 KPI Cards
+		lineageTag: afbdf948-35fa-45c7-90a2-5186fe91216f
+
+	measure 'KPI Unmatched Var Colour Dark' =
+			VAR Chg = [KPI Unmatched Var %]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( Chg ), "#E3E8EF", Chg > 0, "#FFD1D1", Chg < 0, "#B9F6CA", "#E3E8EF" )
+		displayFolder: 08 KPI Cards
+		lineageTag: b2df3c26-2503-44ce-b458-4bf5046fef30
+
+	measure 'KPI Banks Value' = FORMAT ( [Banks with Cases], "#,0" )
+		displayFolder: 08 KPI Cards
+		lineageTag: 3d2be3ed-cf6e-4472-9fb6-c59fd53b4ac8
+
+	measure 'KPI Banks CY' =
+			VAR Y = [KPI Focus Year]
+			RETURN CALCULATE ( [Banks with Cases], 'Dim_Date.'[Year] = Y )
+		displayFolder: 08 KPI Cards
+		lineageTag: ac23143f-0f32-49f1-93ac-f27edcc48bc2
+
+	measure 'KPI Banks PY' =
+			VAR Y = [KPI Focus Year]
+			RETURN CALCULATE ( [Banks with Cases], 'Dim_Date.'[Year] = Y - 1 )
+		displayFolder: 08 KPI Cards
+		lineageTag: 68dbb1f7-1c24-4441-8535-3cd71908371d
+
+	measure 'KPI Banks Var %' = DIVIDE ( [KPI Banks CY] - [KPI Banks PY], [KPI Banks PY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 08 KPI Cards
+		lineageTag: 1297a9b7-b304-4d02-8484-d354e3113e7c
+
+	measure 'KPI Banks Var Label' =
+			VAR Chg = [KPI Banks Var %]
+			VAR Y = [KPI Focus Year]
+			VAR Period = Y & " vs " & ( Y - 1 )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( [KPI Banks PY] ) || ISBLANK ( [KPI Banks CY] ), "–  no data for " & Period,
+			        Chg > 0, "▲ " & FORMAT ( Chg, "0.0%" ) & "   " & Period,
+			        Chg < 0, "▼ " & FORMAT ( ABS ( Chg ), "0.0%" ) & "   " & Period,
+			        "► 0.0%   " & Period
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: 5827462f-d32e-4ee0-807b-1b59f864c44b
+
+	measure 'KPI Banks Var Colour' =
+			VAR Chg = [KPI Banks Var %]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( Chg ), "#77837D", Chg > 0, "#B91C1C", Chg < 0, "#15803D", "#77837D" )
+		displayFolder: 08 KPI Cards
+		lineageTag: 044c09b1-6f9c-491b-8ca7-8335f907a3dd
+
+	measure 'KPI Banks Var Colour Dark' =
+			VAR Chg = [KPI Banks Var %]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( Chg ), "#E3E8EF", Chg > 0, "#FFD1D1", Chg < 0, "#B9F6CA", "#E3E8EF" )
+		displayFolder: 08 KPI Cards
+		lineageTag: feada061-1ba0-4059-95ff-517b25bf488e
+
+	measure 'KPI LowColl Value' = FORMAT ( [Banks Below Collection Target], "#,0" )
+		displayFolder: 08 KPI Cards
+		lineageTag: d6bda923-67f3-490a-8ba2-ea3b297630c2
+
+	measure 'KPI LowColl CY' =
+			VAR Y = [KPI Focus Year]
+			RETURN CALCULATE ( [Banks Below Collection Target], 'Dim_Date.'[Year] = Y )
+		displayFolder: 08 KPI Cards
+		lineageTag: 6c0bd5b3-4665-405a-a119-016988da5ea0
+
+	measure 'KPI LowColl PY' =
+			VAR Y = [KPI Focus Year]
+			RETURN CALCULATE ( [Banks Below Collection Target], 'Dim_Date.'[Year] = Y - 1 )
+		displayFolder: 08 KPI Cards
+		lineageTag: d4816744-debf-49dc-8846-b38052cd4f71
+
+	measure 'KPI LowColl Var %' = DIVIDE ( [KPI LowColl CY] - [KPI LowColl PY], [KPI LowColl PY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 08 KPI Cards
+		lineageTag: d8b32ce9-da6d-42e0-8b08-c05ffcfeabe4
+
+	measure 'KPI LowColl Var Label' =
+			VAR Chg = [KPI LowColl Var %]
+			VAR Y = [KPI Focus Year]
+			VAR Period = Y & " vs " & ( Y - 1 )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( [KPI LowColl PY] ) || ISBLANK ( [KPI LowColl CY] ), "–  no data for " & Period,
+			        Chg > 0, "▲ " & FORMAT ( Chg, "0.0%" ) & "   " & Period,
+			        Chg < 0, "▼ " & FORMAT ( ABS ( Chg ), "0.0%" ) & "   " & Period,
+			        "► 0.0%   " & Period
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: eb05db3f-7783-401e-a365-d7c1a7c07583
+
+	measure 'KPI LowColl Var Colour' =
+			VAR Chg = [KPI LowColl Var %]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( Chg ), "#77837D", Chg > 0, "#B91C1C", Chg < 0, "#15803D", "#77837D" )
+		displayFolder: 08 KPI Cards
+		lineageTag: 93798174-ef55-4e5b-b989-4ef2233eae0a
+
+	measure 'KPI LowColl Var Colour Dark' =
+			VAR Chg = [KPI LowColl Var %]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( Chg ), "#E3E8EF", Chg > 0, "#FFD1D1", Chg < 0, "#B9F6CA", "#E3E8EF" )
+		displayFolder: 08 KPI Cards
+		lineageTag: b09f1634-5707-4ca5-b769-9f904af2f482
+
+	measure 'KPI PenBank Value' =
+			VAR v = [Penalty per Bank]
+			RETURN
+			    IF (
+			        ISBLANK ( v ), "–",
+			        "₦" & IF ( ABS ( v ) >= 1e9, FORMAT ( v / 1e9, "#,0.00" ) & "bn", FORMAT ( v / 1e6, "#,0.0" ) & "M" )
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: f685eff8-f69d-42fc-9451-aa8d3044c0e8
+
+	measure 'KPI PenBank CY' =
+			VAR Y = [KPI Focus Year]
+			RETURN CALCULATE ( [Penalty per Bank], 'Dim_Date.'[Year] = Y )
+		displayFolder: 08 KPI Cards
+		lineageTag: e4820d9e-b76d-421c-ad9d-2180e13c6438
+
+	measure 'KPI PenBank PY' =
+			VAR Y = [KPI Focus Year]
+			RETURN CALCULATE ( [Penalty per Bank], 'Dim_Date.'[Year] = Y - 1 )
+		displayFolder: 08 KPI Cards
+		lineageTag: 40d135f6-1278-403c-8bca-3a219a0866e0
+
+	measure 'KPI PenBank Var %' = DIVIDE ( [KPI PenBank CY] - [KPI PenBank PY], [KPI PenBank PY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 08 KPI Cards
+		lineageTag: 4ae769b8-93aa-4b83-8ee3-402a2fca574e
+
+	measure 'KPI PenBank Var Label' =
+			VAR Chg = [KPI PenBank Var %]
+			VAR Y = [KPI Focus Year]
+			VAR Period = Y & " vs " & ( Y - 1 )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( [KPI PenBank PY] ) || ISBLANK ( [KPI PenBank CY] ), "–  no data for " & Period,
+			        Chg > 0, "▲ " & FORMAT ( Chg, "0.0%" ) & "   " & Period,
+			        Chg < 0, "▼ " & FORMAT ( ABS ( Chg ), "0.0%" ) & "   " & Period,
+			        "► 0.0%   " & Period
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: 2cd4b7e0-e9d6-4866-b97f-41f5372119f3
+
+	measure 'KPI PenBank Var Colour' =
+			VAR Chg = [KPI PenBank Var %]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( Chg ), "#77837D", Chg > 0, "#B91C1C", Chg < 0, "#15803D", "#77837D" )
+		displayFolder: 08 KPI Cards
+		lineageTag: c6e2478d-0157-4794-97df-f0e5e4195c8e
+
+	measure 'KPI PenBank Var Colour Dark' =
+			VAR Chg = [KPI PenBank Var %]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( Chg ), "#E3E8EF", Chg > 0, "#FFD1D1", Chg < 0, "#B9F6CA", "#E3E8EF" )
+		displayFolder: 08 KPI Cards
+		lineageTag: 69406484-9997-49e9-bbc5-853c263697b6
+
+	measure 'KPI Coll Rate Value' = FORMAT ( [Collection Rate], "0.0%" )
+		displayFolder: 08 KPI Cards
+		lineageTag: 43752431-f183-4e83-a7fd-792ec213f459
+
+	measure 'KPI Coll Rate CY' =
+			VAR Y = [KPI Focus Year]
+			RETURN CALCULATE ( [Collection Rate], 'Dim_Date.'[Year] = Y )
+		formatString: 0.0%
+		displayFolder: 08 KPI Cards
+		lineageTag: 89c1ce90-88ff-4178-a4dc-0389a21b3e3b
+
+	measure 'KPI Coll Rate PY' =
+			VAR Y = [KPI Focus Year]
+			RETURN CALCULATE ( [Collection Rate], 'Dim_Date.'[Year] = Y - 1 )
+		formatString: 0.0%
+		displayFolder: 08 KPI Cards
+		lineageTag: dcdae7fa-ed30-4047-ba04-595b2c2e655f
+
+	measure 'KPI Coll Rate Var pp' = [KPI Coll Rate CY] - [KPI Coll Rate PY]
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 08 KPI Cards
+		lineageTag: b059184c-edf2-4008-8cd9-ea6f29b21d37
+
+	measure 'KPI Coll Rate Var Label' =
+			VAR Chg = [KPI Coll Rate Var pp]
+			VAR Y = [KPI Focus Year]
+			VAR Period = Y & " vs " & ( Y - 1 )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( [KPI Coll Rate PY] ) || ISBLANK ( [KPI Coll Rate CY] ), "–  no data for " & Period,
+			        Chg > 0, "▲ " & FORMAT ( Chg * 100, "0.0" ) & " pp   " & Period,
+			        Chg < 0, "▼ " & FORMAT ( ABS ( Chg ) * 100, "0.0" ) & " pp   " & Period,
+			        "► 0.0 pp   " & Period
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: 655b7a74-4ab4-49ec-a55c-27fc0dae1905
+
+	measure 'KPI Coll Rate Var Colour' =
+			VAR Chg = [KPI Coll Rate Var pp]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( Chg ), "#77837D", Chg > 0, "#15803D", Chg < 0, "#B91C1C", "#77837D" )
+		displayFolder: 08 KPI Cards
+		lineageTag: e00c51cb-5daa-4e24-928c-56f1793f5deb
+
+	measure 'KPI Cases Pill' =
+			VAR Chg = [KPI Cases Var %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( [KPI Cases PY] ) || ISBLANK ( [KPI Cases CY] ), "– n/a",
+			        Chg > 9.99, "▲ >999%",
+			        Chg > 0, "▲ " & FORMAT ( Chg, "0.0%" ),
+			        Chg < 0, "▼ " & FORMAT ( ABS ( Chg ), "0.0%" ),
+			        "► 0.0%"
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: 56ffe2f6-8837-42ad-a09c-0c1e56ea9726
+
+	measure 'KPI Penalties Pill' =
+			VAR Chg = [KPI Penalties Var %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( [KPI Penalties PY] ) || ISBLANK ( [KPI Penalties CY] ), "– n/a",
+			        Chg > 9.99, "▲ >999%",
+			        Chg > 0, "▲ " & FORMAT ( Chg, "0.0%" ),
+			        Chg < 0, "▼ " & FORMAT ( ABS ( Chg ), "0.0%" ),
+			        "► 0.0%"
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: bb6ad262-251e-4bd5-bcee-3fc8d910626d
+
+	measure 'KPI Collected Pill' =
+			VAR Chg = [KPI Collected Var %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( [KPI Collected PY] ) || ISBLANK ( [KPI Collected CY] ), "– n/a",
+			        Chg > 9.99, "▲ >999%",
+			        Chg > 0, "▲ " & FORMAT ( Chg, "0.0%" ),
+			        Chg < 0, "▼ " & FORMAT ( ABS ( Chg ), "0.0%" ),
+			        "► 0.0%"
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: b59f1de3-65a6-4449-a7a7-05a7d5162616
+
+	measure 'KPI Outstanding Pill' =
+			VAR Chg = [KPI Outstanding Var %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( [KPI Outstanding PY] ) || ISBLANK ( [KPI Outstanding CY] ), "– n/a",
+			        Chg > 9.99, "▲ >999%",
+			        Chg > 0, "▲ " & FORMAT ( Chg, "0.0%" ),
+			        Chg < 0, "▼ " & FORMAT ( ABS ( Chg ), "0.0%" ),
+			        "► 0.0%"
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: 5871214c-4deb-49ca-945f-48e60f5fe195
+
+	measure 'KPI Invoiced Pill' =
+			VAR Chg = [KPI Invoiced Var %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( [KPI Invoiced PY] ) || ISBLANK ( [KPI Invoiced CY] ), "– n/a",
+			        Chg > 9.99, "▲ >999%",
+			        Chg > 0, "▲ " & FORMAT ( Chg, "0.0%" ),
+			        Chg < 0, "▼ " & FORMAT ( ABS ( Chg ), "0.0%" ),
+			        "► 0.0%"
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: 57048d1e-14d9-4364-b870-78bd668e2d71
+
+	measure 'KPI Overdue Pill' =
+			VAR Chg = [KPI Overdue Var %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( [KPI Overdue PY] ) || ISBLANK ( [KPI Overdue CY] ), "– n/a",
+			        Chg > 9.99, "▲ >999%",
+			        Chg > 0, "▲ " & FORMAT ( Chg, "0.0%" ),
+			        Chg < 0, "▼ " & FORMAT ( ABS ( Chg ), "0.0%" ),
+			        "► 0.0%"
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: 7d5bb572-46ca-40fe-904b-c1878c3ee7f1
+
+	measure 'KPI Days Pill' =
+			VAR Chg = [KPI Days Var %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( [KPI Days PY] ) || ISBLANK ( [KPI Days CY] ), "– n/a",
+			        Chg > 9.99, "▲ >999%",
+			        Chg > 0, "▲ " & FORMAT ( Chg, "0.0%" ),
+			        Chg < 0, "▼ " & FORMAT ( ABS ( Chg ), "0.0%" ),
+			        "► 0.0%"
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: 01ddc852-7d32-40b2-9634-3c9a4e300c45
+
+	measure 'KPI Unmatched Pill' =
+			VAR Chg = [KPI Unmatched Var %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( [KPI Unmatched PY] ) || ISBLANK ( [KPI Unmatched CY] ), "– n/a",
+			        Chg > 9.99, "▲ >999%",
+			        Chg > 0, "▲ " & FORMAT ( Chg, "0.0%" ),
+			        Chg < 0, "▼ " & FORMAT ( ABS ( Chg ), "0.0%" ),
+			        "► 0.0%"
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: 2e99d327-293f-4a10-9f4c-c1730d7b9ebb
+
+	measure 'KPI Banks Pill' =
+			VAR Chg = [KPI Banks Var %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( [KPI Banks PY] ) || ISBLANK ( [KPI Banks CY] ), "– n/a",
+			        Chg > 9.99, "▲ >999%",
+			        Chg > 0, "▲ " & FORMAT ( Chg, "0.0%" ),
+			        Chg < 0, "▼ " & FORMAT ( ABS ( Chg ), "0.0%" ),
+			        "► 0.0%"
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: f625375b-5701-4567-b589-b770d7f749ab
+
+	measure 'KPI LowColl Pill' =
+			VAR Chg = [KPI LowColl Var %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( [KPI LowColl PY] ) || ISBLANK ( [KPI LowColl CY] ), "– n/a",
+			        Chg > 9.99, "▲ >999%",
+			        Chg > 0, "▲ " & FORMAT ( Chg, "0.0%" ),
+			        Chg < 0, "▼ " & FORMAT ( ABS ( Chg ), "0.0%" ),
+			        "► 0.0%"
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: 1799054b-2176-4a81-982b-20b40c9e2d0d
+
+	measure 'KPI PenBank Pill' =
+			VAR Chg = [KPI PenBank Var %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( [KPI PenBank PY] ) || ISBLANK ( [KPI PenBank CY] ), "– n/a",
+			        Chg > 9.99, "▲ >999%",
+			        Chg > 0, "▲ " & FORMAT ( Chg, "0.0%" ),
+			        Chg < 0, "▼ " & FORMAT ( ABS ( Chg ), "0.0%" ),
+			        "► 0.0%"
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: 94cb1ba2-ddf3-4b56-af75-0eb7cdb83710
+
+	measure 'KPI Coll Rate Pill' =
+			VAR Chg = [KPI Coll Rate Var pp]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( [KPI Coll Rate PY] ) || ISBLANK ( [KPI Coll Rate CY] ), "– n/a",
+			        Chg > 0, "▲ " & FORMAT ( Chg * 100, "0.0" ) & " pp",
+			        Chg < 0, "▼ " & FORMAT ( ABS ( Chg ) * 100, "0.0" ) & " pp",
+			        "► 0.0 pp"
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: d590d725-ab3b-4007-a9f0-e779ceaa31c9
+
+	measure 'KPI Vs Label' =
+			VAR Y = [KPI Focus Year]
+			RETURN Y & " vs " & ( Y - 1 )
+		displayFolder: 08 KPI Cards
+		lineageTag: d3f10a78-f031-40a8-b160-29eb967f0027
+
+	measure 'Sec Glance' =
+			VAR Y = [KPI Focus Year]
+			RETURN
+			    IF (
+			        ISFILTERED ( 'Dim_Date.'[Year] ),
+			        "At a glance: " & Y & "  ·  change vs " & ( Y - 1 ),
+			        "At a glance: all-time totals  ·  change " & Y & " vs " & ( Y - 1 )
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: ce121a28-e702-4bf7-b216-843f6116a2f7
+
+	measure 'Gauge Target' = 0.9
+		formatString: 0%
+		displayFolder: 08 KPI Cards
+		lineageTag: 13ebca39-69e0-4ef5-927e-7d070ff612f5
+
+	measure 'Gauge Max' = 1
+		formatString: 0%
+		displayFolder: 08 KPI Cards
+		lineageTag: cdde65e7-368c-4650-bd7a-24e3419c7937
+
+	measure 'Fully Paid Share' = DIVIDE ( [Fully Paid Invoices], [Invoice Count] )
+		formatString: 0.0%
+		displayFolder: 08 KPI Cards
+		lineageTag: c2360876-93da-4e39-87f7-0fa2ac65bfd1
+
+	measure 'Gauge Coll Label' = "Target 90%  ·  " & IF ( [Collection Rate] >= 0.9, "on target", FORMAT ( ( 0.9 - [Collection Rate] ) * 100, "0.0" ) & " pp short" )
+		displayFolder: 08 KPI Cards
+		lineageTag: 2ea799e6-dce2-4fef-8010-5356ebda6912
+
+	measure 'Gauge Paid Label' = "Target 90%  ·  " & IF ( [Fully Paid Share] >= 0.9, "on target", FORMAT ( ( 0.9 - [Fully Paid Share] ) * 100, "0.0" ) & " pp short" )
+		displayFolder: 08 KPI Cards
+		lineageTag: e967226a-5fed-4717-b974-00796eba65a3
+
+	measure 'Report Date Text' = "Data as at " & FORMAT ( TODAY (), "d mmm yyyy" )
+		displayFolder: 08 KPI Cards
+		lineageTag: 4b5424a4-6bcd-4285-a6a8-3a70cc8358dd
+
+	measure 'KPI Repeat Value' = FORMAT ( [Repeat Offender Banks], "#,0" )
+		displayFolder: 08 KPI Cards
+		lineageTag: 7f241707-1998-4441-9aa9-cc85bee012c5
+
+	measure 'KPI RevDebt Value' =
+			VAR v = [Revoked Bank Outstanding]
+			RETURN
+			    IF (
+			        ISBLANK ( v ), "–",
+			        "₦" & IF ( ABS ( v ) >= 1e9, FORMAT ( v / 1e9, "#,0.00" ) & "bn", FORMAT ( v / 1e6, "#,0.0" ) & "M" )
+			    )
+		displayFolder: 08 KPI Cards
+		lineageTag: 5d3bc980-4408-4dd6-93b4-447f013731e7
+
+	measure 'Banks Below Collection Target' =
+			COUNTROWS (
+			    FILTER (
+			        VALUES ( Dim_Bank[Bank_Name] ),
+			        NOT ISBLANK ( [Collection Rate] ) && [Collection Rate] < 0.75
+			    )
+			) + 0
+		formatString: #,0
+		displayFolder: 09 Report Helpers
+		lineageTag: bc0f5351-7604-4441-af8c-be33b8ea59a8
+
+	measure 'Revoked Bank Outstanding' = CALCULATE ( [Outstanding Balance], Dim_Bank[Licence_Status] = "Revoked" ) + 0
+		formatString: ₦#,0
+		displayFolder: 09 Report Helpers
+		lineageTag: 32dc3efe-da85-4039-a20d-5ed5a7f61704
+
+	measure 'Penalty per Bank' = DIVIDE ( [Total Penalties Logged], [Banks with Cases] )
+		formatString: ₦#,0
+		displayFolder: 09 Report Helpers
+		lineageTag: d4b8502e-e0b0-4d44-879e-1d6bdfd27ddf
+
+	measure 'Collected This Year' =
+			VAR Y = [KPI Focus Year]
+			RETURN CALCULATE ( [Total Collected], 'Dim_Date.'[Year] = Y )
+		formatString: ₦#,0
+		displayFolder: 09 Report Helpers
+		lineageTag: d0c2de79-61be-4ef3-9d5e-d79f221860cc
+
+	measure 'Collected Last Year' =
+			VAR Y = [KPI Focus Year]
+			RETURN CALCULATE ( [Total Collected], 'Dim_Date.'[Year] = Y - 1 )
+		formatString: ₦#,0
+		displayFolder: 09 Report Helpers
+		lineageTag: e8e9f3b2-9431-4255-87af-736816e5d16d
+
+	measure 'Collected This Year Cumulative' =
+			VAR Y = [KPI Focus Year]
+			VAR M = MAX ( 'Dim_Date.'[Month No] )
+			RETURN
+			    CALCULATE (
+			        [Total Collected],
+			        'Dim_Date.'[Year] = Y,
+			        'Dim_Date.'[Month No] <= M,
+			        REMOVEFILTERS ( 'Dim_Date.'[Month Short] )
+			    )
+		formatString: ₦#,0
+		displayFolder: 09 Report Helpers
+		lineageTag: 76174ff2-1358-4beb-9583-de3146fb7f0e
+
+	measure 'Collected Last Year Cumulative' =
+			VAR Y = [KPI Focus Year]
+			VAR M = MAX ( 'Dim_Date.'[Month No] )
+			RETURN
+			    CALCULATE (
+			        [Total Collected],
+			        'Dim_Date.'[Year] = Y - 1,
+			        'Dim_Date.'[Month No] <= M,
+			        REMOVEFILTERS ( 'Dim_Date.'[Month Short] )
+			    )
+		formatString: ₦#,0
+		displayFolder: 09 Report Helpers
+		lineageTag: 2d75811c-12c2-4622-8848-8497649b2954
+
+	measure 'Cases This Year' =
+			VAR Y = [KPI Focus Year]
+			RETURN CALCULATE ( [Total Cases], 'Dim_Date.'[Year] = Y )
+		formatString: #,0
+		displayFolder: 09 Report Helpers
+		lineageTag: b107ade8-40cf-4286-8939-21a7c20664bd
+
+	measure 'Cases Last Year' =
+			VAR Y = [KPI Focus Year]
+			RETURN CALCULATE ( [Total Cases], 'Dim_Date.'[Year] = Y - 1 )
+		formatString: #,0
+		displayFolder: 09 Report Helpers
+		lineageTag: 6b913120-f24b-4770-b36d-cc500ee8384c
+
+	measure 'Cases This Year Cumulative' =
+			VAR Y = [KPI Focus Year]
+			VAR M = MAX ( 'Dim_Date.'[Month No] )
+			RETURN
+			    CALCULATE (
+			        [Total Cases],
+			        'Dim_Date.'[Year] = Y,
+			        'Dim_Date.'[Month No] <= M,
+			        REMOVEFILTERS ( 'Dim_Date.'[Month Short] )
+			    )
+		formatString: #,0
+		displayFolder: 09 Report Helpers
+		lineageTag: 12e06bd9-bec3-409c-8bf9-dca89da0e867
+
+	measure 'Cases Last Year Cumulative' =
+			VAR Y = [KPI Focus Year]
+			VAR M = MAX ( 'Dim_Date.'[Month No] )
+			RETURN
+			    CALCULATE (
+			        [Total Cases],
+			        'Dim_Date.'[Year] = Y - 1,
+			        'Dim_Date.'[Month No] <= M,
+			        REMOVEFILTERS ( 'Dim_Date.'[Month Short] )
+			    )
+		formatString: #,0
+		displayFolder: 09 Report Helpers
+		lineageTag: 34108c80-982f-421a-8ac2-e2965b78c613
+
+	measure 'Penalties This Year' =
+			VAR Y = [KPI Focus Year]
+			RETURN CALCULATE ( [Total Penalties Logged], 'Dim_Date.'[Year] = Y )
+		formatString: ₦#,0
+		displayFolder: 09 Report Helpers
+		lineageTag: b36a3137-d8c7-4e58-8a9a-18e0d20fe520
+
+	measure 'Penalties Last Year' =
+			VAR Y = [KPI Focus Year]
+			RETURN CALCULATE ( [Total Penalties Logged], 'Dim_Date.'[Year] = Y - 1 )
+		formatString: ₦#,0
+		displayFolder: 09 Report Helpers
+		lineageTag: 041acb53-de78-4bc9-a45a-62907d96261f
+
+	measure 'Penalties This Year Cumulative' =
+			VAR Y = [KPI Focus Year]
+			VAR M = MAX ( 'Dim_Date.'[Month No] )
+			RETURN
+			    CALCULATE (
+			        [Total Penalties Logged],
+			        'Dim_Date.'[Year] = Y,
+			        'Dim_Date.'[Month No] <= M,
+			        REMOVEFILTERS ( 'Dim_Date.'[Month Short] )
+			    )
+		formatString: ₦#,0
+		displayFolder: 09 Report Helpers
+		lineageTag: a77f4346-b7dd-4da8-86dd-691758252316
+
+	measure 'Penalties Last Year Cumulative' =
+			VAR Y = [KPI Focus Year]
+			VAR M = MAX ( 'Dim_Date.'[Month No] )
+			RETURN
+			    CALCULATE (
+			        [Total Penalties Logged],
+			        'Dim_Date.'[Year] = Y - 1,
+			        'Dim_Date.'[Month No] <= M,
+			        REMOVEFILTERS ( 'Dim_Date.'[Month Short] )
+			    )
+		formatString: ₦#,0
+		displayFolder: 09 Report Helpers
+		lineageTag: 1654cc3c-09a0-4f6e-8aae-465025c135db
+
+	measure 'Collected Change' = [Collected This Year] - [Collected Last Year]
+		formatString: ₦#,0
+		displayFolder: 09 Report Helpers
+		lineageTag: 4287f9f2-28de-45aa-865f-61e942edf8a6
+
+	measure 'Change Colour' = IF ( [Collected Change] >= 0, "#1F7A54", "#D14D84" )
+		displayFolder: 09 Report Helpers
+		lineageTag: 4e53839b-94bd-4714-bdc7-ad2b1b07b43f
+
+	measure 'Penalties Change' = [Penalties This Year] - [Penalties Last Year]
+		formatString: ₦#,0
+		displayFolder: 09 Report Helpers
+		lineageTag: d2c9ec58-e8fa-4161-9148-e3f998698d97
+
+	measure 'Penalties Change Colour' = IF ( [Penalties Change] > 0, "#D14D84", "#1F7A54" )
+		displayFolder: 09 Report Helpers
+		lineageTag: a538bd40-2273-4e29-bede-73602761eec4
+
+	measure 'Sub Channel Change' =
+			VAR Y = [KPI Focus Year]
+			VAR Chg = [Collected Change]
+			RETURN
+			    "Total collections " & IF ( Chg >= 0, "up ₦", "down ₦" ) & FORMAT ( ABS ( Chg ) / 1e6, "#,0.0" ) & "M, "
+			        & Y & " vs " & ( Y - 1 ) & "  ·  green = increase, pink = decrease"
+		displayFolder: 09 Report Helpers
+		lineageTag: 6e5cffd9-8480-4db8-b167-9857a3607c7a
+
+	measure 'Sub Breach Change' =
+			VAR Y = [KPI Focus Year]
+			RETURN "Change in penalties by breach, " & Y & " vs " & ( Y - 1 ) & "  ·  pink = more, green = less"
+		displayFolder: 09 Report Helpers
+		lineageTag: 4a1e2ac5-5037-4651-ace6-533f496dbf4f
+
+	measure 'Sub Monthly' =
+			VAR Y = [KPI Focus Year]
+			RETURN "Collections by month (₦)  ·  " & Y & " green, " & ( Y - 1 ) & " grey"
+		displayFolder: 09 Report Helpers
+		lineageTag: 016e99ae-b438-4bc3-8d61-5bbbfc272944
+
+	measure 'Sub Cumulative' =
+			VAR Y = [KPI Focus Year]
+			VAR Gap = [Collected This Year Cumulative] - [Collected Last Year Cumulative]
+			RETURN "Running total through the year  ·  " & Y & " is " & IF ( Gap >= 0, "₦", "-₦" ) & FORMAT ( ABS ( Gap ) / 1e6, "#,0" ) & "M " & IF ( Gap >= 0, "ahead of ", "behind " ) & ( Y - 1 )
+		displayFolder: 09 Report Helpers
+		lineageTag: 30f9d07e-74cc-4987-b304-89b80c43f8be
+
+	measure 'LT Cases' = [Total Cases]
+		formatString: #,0
+		displayFolder: 10 League Table
+		lineageTag: 3dffc89a-730f-4169-b3f1-ed1a20393ef4
+
+	measure 'LT Penalties' = [Total Penalties Logged]
+		formatString: ₦#,0,,.0"m"
+		displayFolder: 10 League Table
+		lineageTag: 1eee9855-5f32-4fdc-9a37-a75cd1b57d63
+
+	measure 'LT Invoiced' = [Total Invoiced]
+		formatString: ₦#,0,,.0"m"
+		displayFolder: 10 League Table
+		lineageTag: fcfc40ea-be26-4191-b6b2-c9bcb60cce65
+
+	measure 'LT Collected' = [Recovered on Invoices]
+		formatString: ₦#,0,,.0"m"
+		displayFolder: 10 League Table
+		lineageTag: 7bc99548-3e5e-49e0-b38a-f4fa8ab6d040
+
+	measure 'LT Outstanding' = [Outstanding Balance]
+		formatString: ₦#,0,,.0"m"
+		displayFolder: 10 League Table
+		lineageTag: e2f1b2a3-f46d-4f2c-9f6c-33b765c09277
+
+	measure 'LT Collection Rate' = [Collection Rate]
+		formatString: 0.0%
+		displayFolder: 10 League Table
+		lineageTag: 60c5e3bd-284f-4987-8b8e-126ab2e3ff7f
+
+	measure 'LT Category' =
+			IF (
+			    NOT ISBLANK ( [Total Cases] ) || NOT ISBLANK ( [Total Invoiced] ),
+			    SUBSTITUTE ( SELECTEDVALUE ( Dim_Bank[Category] ), "Commercial - ", "Comm. " )
+			)
+		displayFolder: 10 League Table
+		lineageTag: 79ab4d9c-5410-4839-9136-d3d53d9151fd
+
+	measure 'LT Licence' =
+			IF (
+			    SELECTEDVALUE ( Dim_Bank[Licence_Status] ) = "Revoked"
+			        && ( NOT ISBLANK ( [Total Cases] ) || NOT ISBLANK ( [Total Invoiced] ) ),
+			    "Licence revoked"
+			)
+		displayFolder: 10 League Table
+		lineageTag: b1d58ec9-612a-499f-a22a-bd29bdbae261
+
+	measure 'LT Licence Colour' = IF ( SELECTEDVALUE ( Dim_Bank[Licence_Status] ) = "Revoked", "#B3261E", "#14201A" )
+		displayFolder: 10 League Table
+		lineageTag: 69388df4-21ee-4098-9065-eade87ded622
+
+	measure 'LT Licence Back' = IF ( SELECTEDVALUE ( Dim_Bank[Licence_Status] ) = "Revoked", "#FCE4E4", "#FFFFFF" )
+		displayFolder: 10 League Table
+		lineageTag: 2d9d7593-533e-4e02-9f8b-30ff1867842d
+
+	measure 'LT Rate Colour' =
+			VAR R = [Collection Rate]
+			RETURN SWITCH ( TRUE (), ISBLANK ( R ), "#1B2B3A", R < 0.6, "#B3261E", R < 0.75, "#B7791F", "#1B2B3A" )
+		displayFolder: 10 League Table
+		lineageTag: 698bd75d-a295-48e1-9d1e-770fbca2e533
+
+	measure 'Sub League' =
+			VAR Worst = TOPN ( 1, FILTER ( VALUES ( Dim_Bank[Bank_Name] ), NOT ISBLANK ( [Collection Rate] ) ), [Collection Rate], ASC )
+			VAR Y = [KPI Focus Year]
+			RETURN
+			    "▲▼ = change " & Y & " vs " & ( Y - 1 ) & " (green = better, red = worse)  ·  click a header to sort  ·  lowest collection: "
+			        & MAXX ( Worst, Dim_Bank[Bank_Name] ) & " (" & FORMAT ( MAXX ( Worst, [Collection Rate] ), "0.0%" ) & ")"
+		displayFolder: 09 Report Helpers
+		lineageTag: ef4ce0d5-65aa-4158-876c-4958413a8445
+
+	measure 'LT Rank' =
+			IF (
+			    ISINSCOPE ( Dim_Bank[Bank_Name] ) && NOT ISBLANK ( [Outstanding Balance] ),
+			    RANKX (
+			        FILTER ( ALLSELECTED ( Dim_Bank[Bank_Name] ), NOT ISBLANK ( [Outstanding Balance] ) ),
+			        [Outstanding Balance], , DESC, DENSE
+			    )
+			)
+		formatString: 0
+		displayFolder: 10 League Table
+		lineageTag: 082a1a3e-3223-483e-afc9-cf109a5d181d
+
+	measure 'LT Penalties Trend' =
+			VAR C = [KPI Penalties CY]
+			VAR P = [KPI Penalties PY]
+			VAR Chg = DIVIDE ( [KPI Penalties CY] - [KPI Penalties PY], [KPI Penalties PY] )
+			RETURN
+			    IF (
+			        ISINSCOPE ( Dim_Bank[Bank_Name] ),
+			        SWITCH (
+			            TRUE (),
+			            ISBLANK ( C ) && ISBLANK ( P ), BLANK (),
+			            ISBLANK ( P ), "● new",
+			            ISBLANK ( C ), "● none",
+			            Chg > 0, IF ( Chg > 9.99, "▲ >999%", "▲ " & FORMAT ( Chg, "0%" ) ),
+			            Chg < 0, "▼ " & FORMAT ( ABS ( Chg ), "0%" ),
+			            "► flat"
+			        )
+			    )
+		displayFolder: 10 League Table
+		lineageTag: 208f1873-81d7-4bdc-8ebc-d6a255869c2d
+
+	measure 'LT Penalties Trend Colour' =
+			VAR C = [KPI Penalties CY]
+			VAR P = [KPI Penalties PY]
+			VAR Chg = DIVIDE ( [KPI Penalties CY] - [KPI Penalties PY], [KPI Penalties PY] )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( C ) || ISBLANK ( P ), "#8A8A8A",
+			        Chg > 0, "#9B1C12",
+			        Chg < 0, "#145236",
+			        "#8A8A8A"
+			    )
+		displayFolder: 10 League Table
+		lineageTag: 7f858fcc-9408-420f-8476-408689da1346
+
+	measure 'LT Outstanding Trend' =
+			VAR C = [KPI Outstanding CY]
+			VAR P = [KPI Outstanding PY]
+			VAR Chg = DIVIDE ( [KPI Outstanding CY] - [KPI Outstanding PY], [KPI Outstanding PY] )
+			RETURN
+			    IF (
+			        ISINSCOPE ( Dim_Bank[Bank_Name] ),
+			        SWITCH (
+			            TRUE (),
+			            ISBLANK ( C ) && ISBLANK ( P ), BLANK (),
+			            ISBLANK ( P ), "● new",
+			            ISBLANK ( C ), "● none",
+			            Chg > 0, IF ( Chg > 9.99, "▲ >999%", "▲ " & FORMAT ( Chg, "0%" ) ),
+			            Chg < 0, "▼ " & FORMAT ( ABS ( Chg ), "0%" ),
+			            "► flat"
+			        )
+			    )
+		displayFolder: 10 League Table
+		lineageTag: 59a60f64-1890-42a7-8121-430367be83bd
+
+	measure 'LT Outstanding Trend Colour' =
+			VAR C = [KPI Outstanding CY]
+			VAR P = [KPI Outstanding PY]
+			VAR Chg = DIVIDE ( [KPI Outstanding CY] - [KPI Outstanding PY], [KPI Outstanding PY] )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( C ) || ISBLANK ( P ), "#8A8A8A",
+			        Chg > 0, "#9B1C12",
+			        Chg < 0, "#145236",
+			        "#8A8A8A"
+			    )
+		displayFolder: 10 League Table
+		lineageTag: 9c4eb8af-71f7-45a4-96e1-3993a91f98c3
+
+	measure 'LT Rate Trend' =
+			VAR C = [KPI Coll Rate CY]
+			VAR P = [KPI Coll Rate PY]
+			VAR Chg = [KPI Coll Rate CY] - [KPI Coll Rate PY]
+			RETURN
+			    IF (
+			        ISINSCOPE ( Dim_Bank[Bank_Name] ),
+			        SWITCH (
+			            TRUE (),
+			            ISBLANK ( C ) && ISBLANK ( P ), BLANK (),
+			            ISBLANK ( P ), "● new",
+			            ISBLANK ( C ), "● none",
+			            Chg > 0, "▲ " & FORMAT ( Chg * 100, "0.0" ) & " pp",
+			            Chg < 0, "▼ " & FORMAT ( ABS ( Chg ) * 100, "0.0" ) & " pp",
+			            "► flat"
+			        )
+			    )
+		displayFolder: 10 League Table
+		lineageTag: 9b2fefc9-60ed-4577-acd2-f14f9019a147
+
+	measure 'LT Rate Trend Colour' =
+			VAR C = [KPI Coll Rate CY]
+			VAR P = [KPI Coll Rate PY]
+			VAR Chg = [KPI Coll Rate CY] - [KPI Coll Rate PY]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( C ) || ISBLANK ( P ), "#8A8A8A",
+			        Chg > 0, "#145236",
+			        Chg < 0, "#9B1C12",
+			        "#8A8A8A"
+			    )
+		displayFolder: 10 League Table
+		lineageTag: 482d0e66-955d-4ca0-a25b-385ab829ff2c
+
+	measure 'LT Category Colour' = SWITCH ( SELECTEDVALUE ( Dim_Bank[Category] ), "Commercial - International", "#234B83", "Commercial - National", "#5B3A7A", "Commercial - Regional", "#145236", "Merchant", "#7A5208", "Non-Interest", "#8A1F4E", "#1B2B3A" )
+		displayFolder: 10 League Table
+		lineageTag: b3fc3c15-c82e-4edd-a4f8-7cb130c3ef1c
+
+	measure 'LT Category Back' = SWITCH ( SELECTEDVALUE ( Dim_Bank[Category] ), "Commercial - International", "#E3ECF8", "Commercial - National", "#EFE3F7", "Commercial - Regional", "#E3F1EA", "Merchant", "#FFF2DA", "Non-Interest", "#FCE4EC", "#FFFFFF" )
+		displayFolder: 10 League Table
+		lineageTag: b768aa76-15ee-4ad2-9926-83ac09a988c2
+
+	measure 'Penalties Not Invoiced' = VAR Gap = [Total Penalties Logged] - [Total Invoiced] RETURN IF ( Gap > 0, Gap )
+		formatString: ₦#,0
+		displayFolder: 09 Report Helpers
+		lineageTag: e23cd486-8b95-4c98-b0f6-ce7670b1c675
+
+	measure 'Recovered on Invoices' = [Total Invoiced] - [Outstanding Balance]
+		formatString: ₦#,0
+		displayFolder: 09 Report Helpers
+		lineageTag: 5d4a1990-88b5-4a44-853f-2b5fe489e9fd
+
+	measure 'Bank Risk Colour' =
+			VAR P = [Total Penalties Logged]
+			VAR O = [Outstanding Balance]
+			VAR AvgP = AVERAGEX ( ALLSELECTED ( Dim_Bank[Bank_Name] ), [Total Penalties Logged] )
+			VAR AvgO = AVERAGEX ( ALLSELECTED ( Dim_Bank[Bank_Name] ), [Outstanding Balance] )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        P >= AvgP && O >= AvgO, "#D14D84",
+			        P >= AvgP || O >= AvgO, "#C98A1B",
+			        "#A3ACA8"
+			    )
+		displayFolder: 09 Report Helpers
+		lineageTag: 5eb8d72a-07b7-4b78-ae96-e25255c15fde
+
+	measure 'State Shade' =
+			VAR C = [Total Cases]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( SELECTEDVALUE ( Dim_Bank[HQ_State] ) ), "#C9D6CF",
+			        C >= 20, "#0F3D2A",
+			        C >= 12, "#1F6B4A",
+			        C >= 8, "#1F7A54",
+			        "#A3ACA8"
+			    )
+		displayFolder: 09 Report Helpers
+		lineageTag: 1b81fed8-7718-448b-8ff7-8f1642ad71ce
+
+	measure 'Sub Breach' =
+			VAR T2 = TOPN ( 2, VALUES ( Fact_Cases[Breach_Short] ), [Total Penalties Logged], DESC )
+			VAR Share = DIVIDE ( SUMX ( T2, [Total Penalties Logged] ), [Total Penalties Logged] )
+			RETURN
+			    CONCATENATEX ( T2, Fact_Cases[Breach_Short], " & ", [Total Penalties Logged], DESC )
+			        & " drive " & FORMAT ( Share, "0%" ) & " of all penalties"
+		displayFolder: 09 Report Helpers
+		lineageTag: 2c9c309a-96e2-4e4a-89ca-8bce18d4bf46
+
+	measure 'Sub Category Rate' =
+			VAR Cats = FILTER ( VALUES ( Dim_Bank[Category] ), NOT ISBLANK ( [Collection Rate] ) )
+			VAR Lo = TOPN ( 1, Cats, [Collection Rate], ASC )
+			VAR Hi = TOPN ( 1, Cats, [Collection Rate], DESC )
+			RETURN
+			    MAXX ( Lo, Dim_Bank[Category] ) & " lags at " & FORMAT ( MAXX ( Lo, [Collection Rate] ), "0%" )
+			        & " vs " & FORMAT ( MAXX ( Hi, [Collection Rate] ), "0%" ) & " for " & MAXX ( Hi, Dim_Bank[Category] )
+		displayFolder: 09 Report Helpers
+		lineageTag: 4cec724b-5de0-4514-b745-3529b154310a
+
+	measure 'Sub Case Status' = "Open (pending, in progress or appealed): " & FORMAT ( DIVIDE ( [Open Cases], [Total Cases] ), "0%" ) & " of cases"
+		displayFolder: 09 Report Helpers
+		lineageTag: ef5e65ff-fdd0-47fc-bf57-c339159fa31f
+
+	measure 'Sub Leakage' =
+			VAR NotInv = [Total Penalties Logged] - [Total Invoiced]
+			RETURN
+			    "₦" & FORMAT ( NotInv / 1e6, "#,0" ) & "M never invoiced  ·  ₦"
+			        & FORMAT ( [Outstanding Balance] / 1e6, "#,0" ) & "M invoiced but unpaid"
+		displayFolder: 09 Report Helpers
+		lineageTag: 508ff5c5-f1b7-415e-b0e9-ec7ba4de994e
+
+	measure 'Sub Outstanding Banks' =
+			VAR T4 = TOPN ( 4, VALUES ( Dim_Bank[Bank_Name] ), [Outstanding Balance], DESC )
+			RETURN
+			    "Top 4 banks hold " & FORMAT ( DIVIDE ( SUMX ( T4, [Outstanding Balance] ), [Outstanding Balance] ), "0%" )
+			        & " of the unpaid balance (top 10 shown)"
+		displayFolder: 09 Report Helpers
+		lineageTag: 1d49fc3e-51a4-4e5b-b0bb-b2fa884710b9
+
+	measure 'Sub Channel' =
+			VAR T1 = TOPN ( 1, VALUES ( Fact_Payments[Channel] ), [Total Collected], DESC )
+			RETURN
+			    MAXX ( T1, Fact_Payments[Channel] ) & " carries " & FORMAT ( DIVIDE ( MAXX ( T1, [Total Collected] ), [Total Collected] ), "0%" )
+			        & " of all collections"
+		displayFolder: 09 Report Helpers
+		lineageTag: 0b441f77-4ef6-4dca-be33-019318eb4948
+
+	measure 'Sub Unpaid' =
+			VAR U = CALCULATE ( [Total Invoiced], Fact_Invoices[Payment_Status] = "Unpaid" )
+			RETURN "₦" & FORMAT ( U / 1e6, "#,0" ) & "M sits in invoices with no payment at all"
+		displayFolder: 09 Report Helpers
+		lineageTag: 9f360129-33a7-4ffc-a622-508b54575a5f
+
+	measure 'Sub State' =
+			VAR T1 = TOPN ( 1, FILTER ( VALUES ( Dim_Bank[HQ_State] ), NOT ISBLANK ( Dim_Bank[HQ_State] ) ), [Total Cases], DESC )
+			RETURN
+			    MAXX ( T1, Dim_Bank[HQ_State] ) & "-based banks: " & FORMAT ( DIVIDE ( MAXX ( T1, [Total Cases] ), [Total Cases] ), "0%" )
+			        & " of cases  ·  grey = licence not in bank register"
+		displayFolder: 09 Report Helpers
+		lineageTag: 6747bf95-9feb-4bd6-9675-8658027ca284
+
+	measure 'Sub Risk Map' = "Red = above-average penalties AND unpaid balance  ·  amber = one of the two  ·  bubble = cases"
+		displayFolder: 09 Report Helpers
+		lineageTag: 395328eb-67ec-49ba-83b0-7d9fd31e58ea
+
+	column Value
+		isHidden
+		lineageTag: 57bef5ff-52c7-4985-9c5f-f715693f86bb
+		isNameInferred
+		sourceColumn: [Value]
+
+	partition Dax_House = calculated
+		mode: import
+		source = { BLANK() }
+

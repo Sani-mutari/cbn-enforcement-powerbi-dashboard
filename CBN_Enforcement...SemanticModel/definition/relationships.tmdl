@@ -1,0 +1,39 @@
+relationship 7d40b5f4-97d2-40b8-8e9c-fca296567986
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Dim_Bank.Licence_Date
+	toColumn: LocalDateTable_5b354368-4496-4850-a011-d51eb830a627.Date
+
+relationship AutoDetected_776b209b-4672-467b-8641-166a0bf2968d
+	fromColumn: Fact_Cases.Licence_No
+	toColumn: Dim_Bank.Licence_No
+
+relationship AutoDetected_9cc50dd3-741b-4104-bd1a-7f7cf8372f8a
+	fromColumn: Fact_Invoices.Licence_No
+	toColumn: Dim_Bank.Licence_No
+
+relationship AutoDetected_1efe8e39-e22d-4e7b-9461-ea2cc5b79d84
+	fromColumn: Fact_Payments.Licence_No
+	toColumn: Dim_Bank.Licence_No
+
+relationship AutoDetected_ee2a1125-c412-41db-83bd-6914c2c0e729
+	isActive: false
+	fromColumn: Fact_Invoices.Case_ID
+	toColumn: Fact_Cases.Case_ID
+
+relationship 13a73ca9-2fd1-5d90-78b8-d200cee0e0c0
+	fromColumn: Fact_Cases.Date_Reported
+	toColumn: 'Dim_Date.'.Date
+
+relationship af8df9ae-a6db-9bc7-26a2-aaa048f4f8f5
+	fromColumn: Fact_Invoices.Issue_Date
+	toColumn: 'Dim_Date.'.Date
+
+relationship baeea320-55ce-1d41-f091-c8cfa3c4df84
+	isActive: false
+	fromColumn: Fact_Invoices.Due_Date
+	toColumn: 'Dim_Date.'.Date
+
+relationship b04cf847-be17-ce88-8a70-e55b5d195c04
+	fromColumn: Fact_Payments.Payment_Date
+	toColumn: 'Dim_Date.'.Date
+

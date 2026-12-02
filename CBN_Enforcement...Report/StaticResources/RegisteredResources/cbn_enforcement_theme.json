@@ -1,0 +1,40 @@
+{
+  "name": "CBN Enforcement - V8 Green",
+  "dataColors": [
+    "#1F7A54",
+    "#D14D84",
+    "#3B6FB6",
+    "#C98A1B",
+    "#A3ACA8",
+    "#145236",
+    "#7E2350",
+    "#2B4F86",
+    "#5FB49C",
+    "#F472B6"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#14201A",
+  "tableAccent": "#145236",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 12,
+      "color": "#0F3D2A"
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 11,
+      "color": "#0F3D2A"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 9,
+      "color": "#46534C"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 26,
+      "color": "#0F3D2A"
+    }
+  }
+}

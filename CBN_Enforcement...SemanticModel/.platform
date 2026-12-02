@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "CBN_Enforcement.."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "a9ad2c4d-2e62-49f4-b060-92d380eea5fc"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "CBN_Enforcement.."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "d2ff3487-a9ba-4f44-9630-96836a7568e6"
+  }
+}

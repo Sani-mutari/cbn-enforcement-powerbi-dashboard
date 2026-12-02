@@ -1,0 +1,88 @@
+table Dim_Bank
+	lineageTag: fbd38827-7a94-490f-a45a-95454a8eb60b
+
+	column Licence_No
+		dataType: string
+		lineageTag: fc644baf-f0d6-4262-b962-04149354acd5
+		summarizeBy: none
+		sourceColumn: Licence_No
+
+		annotation SummarizationSetBy = Automatic
+
+	column Bank_Name
+		dataType: string
+		lineageTag: 06ccb6db-1db9-433b-b807-fef38dabd77e
+		summarizeBy: none
+		sourceColumn: Bank_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: 03f59f5b-55ab-4666-9a94-522a19dcb7a0
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column HQ_State
+		dataType: string
+		lineageTag: 867133b5-72cb-415c-9df3-91f1a4f39b10
+		summarizeBy: none
+		sourceColumn: HQ_State
+
+		annotation SummarizationSetBy = Automatic
+
+	column Licence_Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 08d1f937-f34a-4a4c-b34f-afdd0debfe35
+		summarizeBy: none
+		sourceColumn: Licence_Date
+
+		variation Variation
+			isDefault
+			relationship: 7d40b5f4-97d2-40b8-8e9c-fca296567986
+			defaultHierarchy: LocalDateTable_5b354368-4496-4850-a011-d51eb830a627.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Licence_Status
+		dataType: string
+		lineageTag: 2356b98c-853d-4078-9848-15fcd1c3e130
+		summarizeBy: none
+		sourceColumn: Licence_Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column Compliance_Email
+		dataType: string
+		lineageTag: c2fd9f44-93e9-45d7-9a07-341b1bf55e07
+		summarizeBy: none
+		sourceColumn: Compliance_Email
+
+		annotation SummarizationSetBy = Automatic
+
+	column Data_Flag
+		dataType: string
+		lineageTag: f377c6a1-b597-4614-bcbc-14b2c4ab7699
+		summarizeBy: none
+		sourceColumn: Data_Flag
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Bank = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents(DataFolder & "CBN_Enforcement_Clean_Dataset.xlsx"), null, true),
+				  #"Navigation 1" = Source{[Item = "Dim_Bank", Kind = "Sheet"]}[Data],
+				  #"Promoted headers" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"Licence_No", type text}, {"Bank_Name", type text}, {"Category", type text}, {"HQ_State", type text}, {"Licence_Date", type date}, {"Licence_Status", type text}, {"Compliance_Email", type text}, {"Data_Flag", type text}})
+				in
+				  #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

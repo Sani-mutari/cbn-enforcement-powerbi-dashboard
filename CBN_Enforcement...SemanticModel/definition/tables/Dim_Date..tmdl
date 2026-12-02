@@ -1,0 +1,156 @@
+table 'Dim_Date.'
+	lineageTag: 6292bb80-f773-4b70-beb9-0cfbcd1800ca
+	dataCategory: Time
+
+	column Date
+		isUnique
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: 52dcd9fe-ac33-4ac1-91c9-9665e48e79eb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		formatString: 0
+		lineageTag: 88bd5d2f-443e-4f42-8489-b7245f54d686
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		lineageTag: 287fb21f-029b-4037-872d-e8fd23aaa711
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Quarter'
+		lineageTag: 8e7a8202-070c-4423-810b-b0903bb8400b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year Quarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month No'
+		formatString: 0
+		lineageTag: 58748ad4-6d26-4605-8afe-383819293e26
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month No]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Name'
+		lineageTag: ae671e18-c066-44e7-b1d9-ec32db768ae6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Name]
+		sortByColumn: 'Month No'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Short'
+		lineageTag: 42517685-8e89-4e3c-8b0d-dd8d19631307
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Short]
+		sortByColumn: 'Month No'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Year'
+		lineageTag: b43c583e-3da4-43a2-ae62-a951169ec211
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Year]
+		sortByColumn: 'Year Month Sort'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Month Sort'
+		isHidden
+		formatString: 0
+		lineageTag: a00cf31e-106c-44f2-8327-0386ee83c0b5
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year Month Sort]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Week No'
+		formatString: 0
+		lineageTag: 43217d6b-1772-4485-ae1a-600407b674ed
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Week No]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day No'
+		formatString: 0
+		lineageTag: 4f4ba99c-3eeb-4a37-a0e3-a4a0b47c35a1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Day No]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day Name'
+		lineageTag: deb07021-c726-4757-86db-e0da7d3f2fa8
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Day Name]
+		sortByColumn: 'Day No'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day Type'
+		lineageTag: dbd11161-569b-4b30-a586-813026cf0c77
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Day Type]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Past'
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: efc38171-ac01-4c86-972b-da82cac43896
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Is Past]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Dim_Date.' = calculated
+		mode: import
+		source =
+				
+				VAR StartDate = DATE ( 2022, 1, 1 )
+				VAR EndDate   = DATE ( 2027, 12, 31 )
+				RETURN
+				ADDCOLUMNS (
+				    CALENDAR ( StartDate, EndDate ),
+				    "Year",            YEAR ( [Date] ),
+				    "Quarter",         "Q" & QUARTER ( [Date] ),
+				    "Year Quarter",    YEAR ( [Date] ) & "-Q" & QUARTER ( [Date] ),
+				    "Month No",        MONTH ( [Date] ),
+				    "Month Name",      FORMAT ( [Date], "MMMM" ),
+				    "Month Short",     FORMAT ( [Date], "MMM" ),
+				    "Month Year",      FORMAT ( [Date], "MMM YYYY" ),
+				    "Year Month Sort", YEAR ( [Date] ) * 100 + MONTH ( [Date] ),
+				    "Week No",         WEEKNUM ( [Date], 2 ),
+				    "Day No",          WEEKDAY ( [Date], 2 ),
+				    "Day Name",        FORMAT ( [Date], "dddd" ),
+				    "Day Type",        IF ( WEEKDAY ( [Date], 2 ) > 5, "Weekend", "Weekday" ),
+				    "Is Past",         [Date] <= TODAY ()
+				)
+
+	annotation PBI_Id = 3ef2add3f21445c0998c623cd05ce93e
+

@@ -1,0 +1,7 @@
+expression DataFolder = "C:\Users\USER\OneDrive\Documents\power bi demo\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: eb6306d3-295a-46c7-a360-a0ebf709ff9f
+
+	annotation PBI_ResultType = Text
+
+	annotation PBI_NavigationStepName = Navigation
+

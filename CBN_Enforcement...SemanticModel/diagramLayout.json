@@ -1,0 +1,100 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 493.92118636501203,
+            "y": 278.4107575424959
+          },
+          "nodeIndex": "Dim_Bank",
+          "nodeLineageTag": "fbd38827-7a94-490f-a45a-95454a8eb60b",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 206.94793730543773,
+            "y": -50
+          },
+          "nodeIndex": "Fact_Cases",
+          "nodeLineageTag": "8722e01a-7d31-4e54-905a-e3355772cc0b",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 303.63637670546871
+          },
+          "nodeIndex": "Fact_Invoices",
+          "nodeLineageTag": "2c0b0272-a7ef-40cf-a15f-0444ff08c42d",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 778.12547784386447,
+            "y": 362.59491286867171
+          },
+          "nodeIndex": "Fact_Payments",
+          "nodeLineageTag": "f384250b-74c3-4e9d-b7d5-2d8132c3ae8c",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 730.12547784386447,
+            "y": 86.297456434335857
+          },
+          "nodeIndex": "Dim_Date.",
+          "nodeLineageTag": "6292bb80-f773-4b70-beb9-0cfbcd1800ca",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1012.1254778438645,
+            "y": 256.29745643433586
+          },
+          "nodeIndex": "Dax_House",
+          "nodeLineageTag": "700bf07f-acd9-4ecd-a110-e6a2576a38bb",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

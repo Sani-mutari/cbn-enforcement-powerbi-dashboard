@@ -1,0 +1,121 @@
+table Fact_Invoices
+	lineageTag: 2c0b0272-a7ef-40cf-a15f-0444ff08c42d
+
+	column Invoice_No
+		dataType: string
+		lineageTag: 1e4ea311-10d2-473b-a8fb-7014eabeff76
+		summarizeBy: none
+		sourceColumn: Invoice_No
+
+		annotation SummarizationSetBy = Automatic
+
+	column Case_ID
+		dataType: string
+		lineageTag: 7916e632-0e98-4c66-af75-4fb3b7cd48ad
+		summarizeBy: none
+		sourceColumn: Case_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Licence_No
+		dataType: string
+		lineageTag: 351a8ed6-23ef-407d-b3ac-7402fe150360
+		summarizeBy: none
+		sourceColumn: Licence_No
+
+		annotation SummarizationSetBy = Automatic
+
+	column Bank_Name
+		dataType: string
+		lineageTag: d078bd6d-d9fb-46a3-ad5e-c6b391f7714c
+		summarizeBy: none
+		sourceColumn: Bank_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Amount_Due
+		dataType: int64
+		formatString: ₦#,0
+		lineageTag: 7ceacb82-4679-42c3-9686-d1cfd2556400
+		summarizeBy: sum
+		sourceColumn: Amount_Due
+
+		annotation SummarizationSetBy = Automatic
+
+	column Issue_Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b31b08d0-c03e-413c-ab00-23b6e97ac2ec
+		summarizeBy: none
+		sourceColumn: Issue_Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Due_Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 8964fae2-105d-45b5-8197-970b5a07935c
+		summarizeBy: none
+		sourceColumn: Due_Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Currency
+		dataType: string
+		lineageTag: cab90fce-99f2-4e8a-9510-7c737ce46ed5
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column Data_Flag
+		dataType: string
+		lineageTag: 3939c0da-9d6d-439a-bd0f-24e26d63e02f
+		summarizeBy: none
+		sourceColumn: Data_Flag
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Total payments matched to this invoice
+	column Paid_To_Date =
+			VAR Inv = Fact_Invoices[Invoice_No]
+			RETURN
+			    SUMX (
+			        FILTER ( Fact_Payments, Fact_Payments[Matched_Invoice] = Inv ),
+			        Fact_Payments[Amount_Paid]
+			    ) + 0
+		formatString: ₦#,0
+		lineageTag: 08510567-83f3-4e6b-a0f9-757c4d4a6159
+
+	/// Amount due minus paid. Negative = overpaid
+	column Balance = Fact_Invoices[Amount_Due] - Fact_Invoices[Paid_To_Date]
+		formatString: ₦#,0;(₦#,0);-
+		lineageTag: 8b059a33-8581-4f47-a771-9f30adbb9899
+
+	column Payment_Status =
+			SWITCH (
+			    TRUE (),
+			    Fact_Invoices[Paid_To_Date] = 0, "Unpaid",
+			    Fact_Invoices[Balance] > 0, "Part-paid",
+			    Fact_Invoices[Balance] = 0, "Fully paid",
+			    "Overpaid"
+			)
+		lineageTag: 2bfa4526-3335-4245-b86e-1fabfeb52916
+
+	partition Fact_Invoices = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents(DataFolder & "CBN_Enforcement_Clean_Dataset.xlsx"), null, true),
+				  #"Navigation 1" = Source{[Item = "Fact_Invoices", Kind = "Sheet"]}[Data],
+				  #"Promoted headers" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"Invoice_No", type text}, {"Case_ID", type text}, {"Licence_No", type text}, {"Bank_Name", type text}, {"Amount_Due", Int64.Type}, {"Issue_Date", type date}, {"Due_Date", type date}, {"Currency", type text}, {"Data_Flag", type text}})
+				in
+				  #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

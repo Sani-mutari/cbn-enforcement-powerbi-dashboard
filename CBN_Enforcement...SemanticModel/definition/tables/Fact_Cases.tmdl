@@ -1,0 +1,136 @@
+table Fact_Cases
+	lineageTag: 8722e01a-7d31-4e54-905a-e3355772cc0b
+
+	column Case_ID
+		dataType: string
+		lineageTag: 8e288d9b-1a70-4afb-82c9-169966bb1a1a
+		summarizeBy: none
+		sourceColumn: Case_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date_Reported
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 41de74fb-7ffb-4dd9-ac81-a0d42a1fd5db
+		summarizeBy: none
+		sourceColumn: Date_Reported
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Licence_No
+		dataType: string
+		lineageTag: 792c1eb6-5f17-4577-9b47-ebafcacaf01c
+		summarizeBy: none
+		sourceColumn: Licence_No
+
+		annotation SummarizationSetBy = Automatic
+
+	column Bank_Name
+		dataType: string
+		lineageTag: 323a8adc-c6b9-42ec-9bc1-d97c3545d924
+		summarizeBy: none
+		sourceColumn: Bank_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Rule_Breached
+		dataType: string
+		lineageTag: 07e5679a-8316-4df2-ae16-bf698610d8f3
+		summarizeBy: none
+		sourceColumn: Rule_Breached
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: 9a05435a-97df-42e9-ab3e-bc9f32512628
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Penalty_Amount
+		dataType: int64
+		formatString: ₦#,0
+		lineageTag: 1ebbb78b-a66e-4c4d-9104-3df324ac177f
+		summarizeBy: sum
+		sourceColumn: Penalty_Amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		lineageTag: 35e9dce1-c746-442c-8e19-87aa5c113da9
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column Officer
+		dataType: string
+		lineageTag: 67ee92a9-1692-4de8-9596-81d2c774aa08
+		summarizeBy: none
+		sourceColumn: Officer
+
+		annotation SummarizationSetBy = Automatic
+
+	column Remarks
+		dataType: string
+		lineageTag: cb60dea2-e5f5-4db7-996e-1e08650a7093
+		summarizeBy: none
+		sourceColumn: Remarks
+
+		annotation SummarizationSetBy = Automatic
+
+	column Licence_Check
+		dataType: string
+		lineageTag: c729674c-0d3b-47ac-8c5d-7c50ee3b2e33
+		summarizeBy: none
+		sourceColumn: Licence_Check
+
+		annotation SummarizationSetBy = Automatic
+
+	column Data_Flag
+		dataType: string
+		lineageTag: 708c008a-ba7b-4504-b74a-61ff2989be32
+		summarizeBy: none
+		sourceColumn: Data_Flag
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Short label for Rule_Breached, for charts and slicers
+	column Breach_Short =
+			VAR r = Fact_Cases[Rule_Breached]
+			RETURN
+			    SWITCH (
+			        r,
+			        "AML/CFT Regulations – failure to file STRs", "STRs Not Filed",
+			        "KYC – incomplete customer due diligence", "Incomplete CDD",
+			        "Guide to Charges – excessive customer charges", "Excessive Charges",
+			        "Consumer Protection Framework – unresolved complaints", "Unresolved Complaints",
+			        "Late rendition of statutory returns", "Late Returns",
+			        "Cash Reserve Ratio shortfall", "CRR Shortfall",
+			        "Liquidity Ratio breach", "Liquidity Ratio",
+			        "FX Manual – breach of FX sale rules", "FX Sale Rules",
+			        "Corporate Governance Code – board composition breach", "Board Composition",
+			        "Risk-Based Cybersecurity Framework – incident not reported", "Cyber Incident Unreported",
+			        IF ( CONTAINSSTRING ( r, "–" ), TRIM ( LEFT ( r, SEARCH ( "–", r ) - 1 ) ), r )
+			    )
+		lineageTag: ee99509b-410a-499c-8c1d-a611e20bb4c6
+
+	partition Fact_Cases = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents(DataFolder & "CBN_Enforcement_Clean_Dataset.xlsx"), null, true),
+				  #"Navigation 1" = Source{[Item = "Fact_Cases", Kind = "Sheet"]}[Data],
+				  #"Promoted headers" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"Case_ID", type text}, {"Date_Reported", type date}, {"Licence_No", type text}, {"Bank_Name", type text}, {"Rule_Breached", type text}, {"Category", type text}, {"Penalty_Amount", Int64.Type}, {"Status", type text}, {"Officer", type text}, {"Remarks", type text}, {"Licence_Check", type text}, {"Data_Flag", type text}})
+				in
+				  #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,9 @@
+# Power BI local files
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Working folders (not part of the project)
+backups/
+nav_probe/
+scripts/legacy/
+**/__pycache__/

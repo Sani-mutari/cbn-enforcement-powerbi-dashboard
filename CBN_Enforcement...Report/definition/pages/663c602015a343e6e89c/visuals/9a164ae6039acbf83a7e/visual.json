@@ -1,0 +1,75 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "9a164ae6039acbf83a7e",
+  "position": {
+    "x": 96.666666666666671,
+    "y": 540,
+    "z": 36004,
+    "height": 360,
+    "width": 811.66666666666674,
+    "tabOrder": 36004
+  },
+  "visual": {
+    "visualType": "columnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact_Cases"
+                    }
+                  },
+                  "Property": "Breach_Short"
+                }
+              },
+              "queryRef": "Fact_Cases.Breach_Short",
+              "nativeQueryRef": "Breach_Short",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dax_House"
+                    }
+                  },
+                  "Property": "Total Penalties Logged"
+                }
+              },
+              "queryRef": "Dax_House.Total Penalties Logged",
+              "nativeQueryRef": "Total Penalties Logged"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Dax_House"
+                  }
+                },
+                "Property": "Total Penalties Logged"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

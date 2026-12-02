@@ -1,0 +1,26 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["DataFolder","Dim_Bank","Fact_Cases","Fact_Invoices","Fact_Payments"]
+
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+
+ref table Dim_Bank
+ref table DateTableTemplate_09094945-6a6d-4846-9517-b820a71e9cce
+ref table LocalDateTable_5b354368-4496-4850-a011-d51eb830a627
+ref table Fact_Cases
+ref table Fact_Invoices
+ref table Fact_Payments
+ref table 'Dim_Date.'
+ref table Dax_House
+
+ref cultureInfo en-US
+

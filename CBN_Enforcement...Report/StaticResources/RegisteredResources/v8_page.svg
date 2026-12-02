@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <rect width="1920" height="1080" fill="#EEF3F0"/>
+  <svg x="0" y="0" width="250" height="1080" viewBox="0 0 250 1080">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.55" y2="1">
+      <stop offset="0" stop-color="#1c6b49"/><stop offset="0.45" stop-color="#114a32"/><stop offset="1" stop-color="#082a1c"/>
+    </linearGradient>
+    <radialGradient id="hl" cx="0" cy="0" r="0.75">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.12"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="st" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+      <rect width="2" height="9" fill="#ffffff" fill-opacity="0.025"/>
+    </pattern>
+    <linearGradient id="emb" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d7e6dd"/>
+    </linearGradient>
+    <linearGradient id="box" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.10"/><stop offset="1" stop-color="#ffffff" stop-opacity="0.02"/>
+    </linearGradient>
+  </defs>
+  <rect width="250" height="1080" fill="url(#bg)"/>
+  <rect width="250" height="1080" fill="url(#hl)"/>
+  <rect width="250" height="1080" fill="url(#st)"/>
+  <rect x="249" width="1" height="1080" fill="#ffffff" fill-opacity="0.08"/>
+  <!-- brand -->
+  <rect x="18" y="28" width="52" height="52" rx="16" fill="#0a3524"/>
+  <rect x="18" y="22" width="52" height="52" rx="16" fill="url(#emb)"/>
+  <text x="44" y="57" text-anchor="middle" font-family="Segoe UI Symbol, Segoe UI" font-size="26" fill="#145236">⚖</text>
+  <text x="82" y="44" font-family="Segoe UI Semibold, Segoe UI" font-size="15" font-weight="700" fill="#ffffff">CBN Enforcement</text>
+  <text x="82" y="63" font-family="Segoe UI" font-size="11.5" fill="#E6F2EC" fill-opacity="0.8">Cases · Penalties · Recovery</text>
+  <!-- data box (live text is a card visual placed on top) -->
+  <rect x="16" y="104" width="218" height="74" rx="14" fill="#000000" fill-opacity="0.18"/>
+  <circle cx="32" cy="124" r="4" fill="#5ee39b"/>
+  <text x="42" y="128" font-family="Segoe UI" font-size="11.5" fill="#E6F2EC">Live model · Power BI</text>
+  <!-- section label for navigation -->
+  <text x="18" y="214" font-family="Segoe UI Semibold, Segoe UI" font-size="10.5" letter-spacing="1.2" fill="#E6F2EC" fill-opacity="0.7">PAGES</text>
+  <!-- footer -->
+  <rect x="16" y="962" width="218" height="1" fill="#ffffff" fill-opacity="0.14"/>
+  <text font-family="Segoe UI" font-size="11" fill="#E6F2EC" fill-opacity="0.82">
+    <tspan x="16" y="986">Source: CBN enforcement dataset</tspan>
+    <tspan x="16" y="1002">(cases · invoices · payments)</tspan>
+    <tspan x="16" y="1026">Synthetic data · portfolio project</tspan>
+  </text>
+</svg>
+</svg>

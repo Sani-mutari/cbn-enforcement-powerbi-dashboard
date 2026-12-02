@@ -1,0 +1,116 @@
+table Fact_Payments
+	lineageTag: f384250b-74c3-4e9d-b7d5-2d8132c3ae8c
+
+	column Payment_Ref
+		dataType: string
+		lineageTag: 360c407d-cf2a-4ca4-87bc-887130c418f0
+		summarizeBy: none
+		sourceColumn: Payment_Ref
+
+		annotation SummarizationSetBy = Automatic
+
+	column Payment_Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: a3193b96-7ef1-4f48-8ffd-a707e1da8ba7
+		summarizeBy: none
+		sourceColumn: Payment_Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Licence_No
+		dataType: string
+		lineageTag: ed0c3cc8-0f66-4df8-be45-1dc4099a9923
+		summarizeBy: none
+		sourceColumn: Licence_No
+
+		annotation SummarizationSetBy = Automatic
+
+	column Bank_Name
+		dataType: string
+		lineageTag: a0531c57-3cc8-472e-b0be-6658294947a7
+		summarizeBy: none
+		sourceColumn: Bank_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Invoice_Ref
+		dataType: string
+		lineageTag: d939d222-2b22-4dd8-a56c-02a2461bf575
+		summarizeBy: none
+		sourceColumn: Invoice_Ref
+
+		annotation SummarizationSetBy = Automatic
+
+	column Matched_Invoice
+		dataType: string
+		lineageTag: 968d1970-7f23-45ea-b132-f3ea30c75771
+		summarizeBy: none
+		sourceColumn: Matched_Invoice
+
+		annotation SummarizationSetBy = Automatic
+
+	column Match_Method
+		dataType: string
+		lineageTag: f4241b86-d839-44b9-bb5f-7e8f23007083
+		summarizeBy: none
+		sourceColumn: Match_Method
+
+		annotation SummarizationSetBy = Automatic
+
+	column Amount_Paid
+		dataType: int64
+		formatString: ₦#,0
+		lineageTag: f7bf49c9-7ad7-4bc6-8b9a-ac1bed253cf1
+		summarizeBy: sum
+		sourceColumn: Amount_Paid
+
+		annotation SummarizationSetBy = Automatic
+
+	column Channel
+		dataType: string
+		lineageTag: d08769fa-039c-4374-a104-6d94a55837c6
+		summarizeBy: none
+		sourceColumn: Channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column Narration
+		dataType: string
+		lineageTag: 304808a9-d180-4117-877e-3f61a29f42b1
+		summarizeBy: none
+		sourceColumn: Narration
+
+		annotation SummarizationSetBy = Automatic
+
+	column Confirmed_By
+		dataType: string
+		lineageTag: d872fa06-6b94-4f15-a262-a6ea129d688b
+		summarizeBy: none
+		sourceColumn: Confirmed_By
+
+		annotation SummarizationSetBy = Automatic
+
+	column Data_Flag
+		dataType: string
+		lineageTag: c9db241f-b27c-4069-a5ac-f07042985a49
+		summarizeBy: none
+		sourceColumn: Data_Flag
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Payments = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents(DataFolder & "CBN_Enforcement_Clean_Dataset.xlsx"), null, true),
+				  #"Navigation 1" = Source{[Item = "Fact_Payments", Kind = "Sheet"]}[Data],
+				  #"Promoted headers" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"Payment_Ref", type text}, {"Payment_Date", type date}, {"Licence_No", type text}, {"Bank_Name", type text}, {"Invoice_Ref", type text}, {"Matched_Invoice", type text}, {"Match_Method", type text}, {"Amount_Paid", Int64.Type}, {"Channel", type text}, {"Narration", type text}, {"Confirmed_By", type text}, {"Data_Flag", type text}})
+				in
+				  #"Changed column type"
+
+	annotation PBI_ResultType = Table
+
